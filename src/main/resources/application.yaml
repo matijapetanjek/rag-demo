@@ -1,3 +1,10 @@
 spring:
   application:
     name: rag-example
+  datasource:
+    url: jdbc:postgresql://localhost:5433/rag-example
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  liquibase:
+    change-log: classpath:db/changelog/master.xml
