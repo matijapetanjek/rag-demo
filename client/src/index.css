@@ -5,6 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+    /* ── Radius tokens (existing) ── */
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
@@ -12,6 +13,8 @@
     --radius-2xl: calc(var(--radius) + 8px);
     --radius-3xl: calc(var(--radius) + 12px);
     --radius-4xl: calc(var(--radius) + 16px);
+
+    /* ── Shadcn color mappings (existing) ── */
     --color-background: var(--background);
     --color-foreground: var(--foreground);
     --color-card: var(--card);
@@ -43,10 +46,27 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    /* ── Brand color tokens ── */
+    --color-brand: var(--brand);
+    --color-brand-secondary: var(--brand-secondary);
+    --color-brand-foreground: var(--brand-foreground);
+    --color-brand-dark: var(--brand-dark);
+
+    /* ── Font family tokens ── */
+    --font-display: "Calistoga", Georgia, serif;
+    --font-sans: "Inter", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+
+    /* ── Animation tokens ── */
+    --animate-spin-slow: spin 30s linear infinite;
+    --animate-spin-slow-reverse: spin 20s linear infinite reverse;
 }
 
 :root {
     --radius: 0.625rem;
+
+    /* Shadcn base tokens */
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -78,6 +98,12 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
+
+    /* Brand tokens */
+    --brand: #0052FF;
+    --brand-secondary: #4D7CFF;
+    --brand-foreground: #ffffff;
+    --brand-dark: #0F172A;
 }
 
 .dark {
@@ -115,10 +141,15 @@
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+    * {
+        @apply border-border outline-ring/50;
     }
-  body {
-    @apply bg-background text-foreground;
+    body {
+        @apply bg-background text-foreground font-sans;
     }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-12px); }
 }
