@@ -1,11 +1,6 @@
 import { BrainIcon } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
-
-const NAV_LINKS = [
-  { label: "Home", href: "#" },
-  { label: "Add Knowledge", href: "#add-knowledge" },
-  { label: "Ask AI", href: "#ask-ai" },
-]
+import { NAV_LINKS } from "@/config/navigation"
 
 export function Footer() {
   return (

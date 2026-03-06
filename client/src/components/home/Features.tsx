@@ -52,7 +52,7 @@ export function Features() {
   return (
     <section
       className="relative py-28"
-      style={{ backgroundColor: "#0F172A" }}
+      style={{ backgroundColor: "var(--brand-dark)" }}
     >
       {/* Dot pattern texture overlay */}
       <div
@@ -75,7 +75,7 @@ export function Features() {
           <div className="inline-flex items-center gap-2.5 rounded-full border border-[#0052FF]/30 bg-[#0052FF]/10 px-4 py-2">
             <span className="h-2 w-2 rounded-full bg-[#0052FF]" />
             <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#4D7CFF]">
-              How It Works
+                      Features
             </span>
           </div>
 

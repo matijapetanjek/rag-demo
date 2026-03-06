@@ -2,13 +2,9 @@ import { useState } from "react"
 import { BrainIcon, MenuIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { SheetTitle } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
-
-const NAV_LINKS = [
-  { label: "Home", href: "#" },
-  { label: "Add Knowledge", href: "#add-knowledge" },
-  { label: "Ask AI", href: "#ask-ai" },
-]
+import { NAV_LINKS } from "@/config/navigation"
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -64,6 +60,7 @@ export function Navbar() {
             </Button>
           </SheetTrigger>
           <SheetContent side="right" className="w-72">
+            <SheetTitle className="sr-only">Navigation menu</SheetTitle>
             <div className="flex flex-col gap-6 pt-6">
               <a href="#" className="flex items-center gap-2.5">
                 <span

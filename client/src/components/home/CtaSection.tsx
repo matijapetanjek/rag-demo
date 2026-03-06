@@ -5,7 +5,7 @@ export function CtaSection() {
   return (
     <section
       className="relative py-28 text-center"
-      style={{ backgroundColor: "#0F172A" }}
+      style={{ backgroundColor: "var(--brand-dark)" }}
     >
       {/* Dot pattern texture */}
       <div

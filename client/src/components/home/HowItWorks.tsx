@@ -1,21 +1,15 @@
 const STEPS = [
   {
-    number: "01",
     title: "Upload a Document",
-    description:
-      "Add any PDF, text file, or paste content directly. KnowledgeAI handles splitting it into optimal chunks.",
+    description: "Add any PDF, text file, or paste content directly. KnowledgeAI handles splitting it into optimal chunks.",
   },
   {
-    number: "02",
     title: "AI Processes It",
-    description:
-      "Each chunk is embedded into a high-dimensional vector and stored in your private pgvector database.",
+    description: "Each chunk is embedded into a high-dimensional vector and stored in your private pgvector database.",
   },
   {
-    number: "03",
     title: "Ask Questions",
-    description:
-      "Type your question. The AI finds the most relevant chunks and returns a precise, grounded answer.",
+    description: "Type your question. The AI finds the most relevant chunks and returns a precise, grounded answer.",
   },
 ]
 
@@ -53,7 +47,7 @@ export function HowItWorks() {
           />
 
           {STEPS.map((step, index) => (
-            <div key={step.number} className="relative flex flex-col gap-4">
+            <div key={step.title} className="relative flex flex-col gap-4">
               {/* Step number circle + large ghost number */}
               <div className="flex items-center gap-3 md:flex-col md:items-start md:gap-4">
                 <div
@@ -73,7 +67,7 @@ export function HowItWorks() {
                     opacity: 0.15,
                   }}
                 >
-                  {step.number}
+                  {String(index + 1).padStart(2, "0")}
                 </span>
               </div>
 
