@@ -1,4 +1,5 @@
 import { type ReactNode } from "react"
+import { Navbar } from "@/components/layout/Navbar"
 
 interface LayoutProps {
   children: ReactNode
@@ -7,7 +8,7 @@ interface LayoutProps {
 export function Layout({ children }: LayoutProps) {
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      {/* Navbar placeholder — added in Task 3 */}
+      <Navbar />
       <main className="flex-1">{children}</main>
       {/* Footer placeholder — added in Task 4 */}
     </div>
