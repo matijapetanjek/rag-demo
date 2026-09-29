@@ -1,0 +1,48 @@
+package com._anjek.rag_example.storage;
+
+import jakarta.annotation.PostConstruct;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
+
+@Service
+public class FileStorageService {
+
+	private final Path uploadDir;
+
+	public FileStorageService(FileStorageProperties properties) {
+		this.uploadDir = Path.of(properties.dir());
+	}
+
+	@PostConstruct
+	void createUploadDirectory() {
+		try {
+			Files.createDirectories(uploadDir);
+		} catch (IOException e) {
+			throw new UncheckedIOException("Could not create upload directory: " + uploadDir, e);
+		}
+	}
+
+	public StoredFile store(MultipartFile file) {
+		String originalFilename = sanitize(file.getOriginalFilename());
+		String storedFilename = UUID.randomUUID() + "__" + originalFilename;
+
+		try {
+			file.transferTo(uploadDir.resolve(storedFilename));
+		} catch (IOException e) {
+			throw new UncheckedIOException("Failed to store file: " + originalFilename, e);
+		}
+
+		return new StoredFile(originalFilename, storedFilename, file.getContentType(), file.getSize());
+	}
+
+	private String sanitize(String filename) {
+		String name = filename == null ? "file" : Path.of(filename).getFileName().toString();
+		return name.replaceAll("[^a-zA-Z0-9._-]", "_");
+	}
+}

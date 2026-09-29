@@ -8,3 +8,11 @@ spring:
     driver-class-name: org.postgresql.Driver
   liquibase:
     change-log: classpath:db/changelog/master.xml
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 210MB
+
+app:
+  upload:
+    dir: uploads
