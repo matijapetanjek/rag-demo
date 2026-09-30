@@ -1,7 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router"
 import { Layout } from "@/components/layout/Layout"
 import { HomePage } from "@/pages/HomePage"
-import { AddKnowledgePage } from "@/pages/AddKnowledgePage"
+import { ManageKnowledgePage } from "./pages/ManageKnowledgePage"
 
 function App() {
   return (
@@ -9,7 +9,7 @@ function App() {
       <Layout>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/add-knowledge" element={<AddKnowledgePage />} />
+          <Route path="/manage-knowledge" element={<ManageKnowledgePage />} />
         </Routes>
       </Layout>
     </BrowserRouter>

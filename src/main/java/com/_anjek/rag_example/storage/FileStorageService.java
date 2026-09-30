@@ -1,5 +1,6 @@
 package com._anjek.rag_example.storage;
 
+import com._anjek.rag_example.ApplicationProperties;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,8 +16,8 @@ public class FileStorageService {
 
 	private final Path uploadDir;
 
-	public FileStorageService(FileStorageProperties properties) {
-		this.uploadDir = Path.of(properties.dir());
+	public FileStorageService(ApplicationProperties properties) {
+		this.uploadDir = Path.of(properties.upload().dir());
 	}
 
 	@PostConstruct
