@@ -2,6 +2,7 @@ import { useCallback, useState } from "react"
 import { Upload, X } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { FileMetadataTable } from "@/components/file-metadata-table"
 import {
   FileUpload,
   FileUploadDropzone,
@@ -85,12 +86,19 @@ function uploadFiles(files: File[], { onProgress, onSuccess, onError }: UploadCa
 
 export function ManageKnowledgePage() {
   const [files, setFiles] = useState<File[]>([])
+  const [refreshKey, setRefreshKey] = useState(0)
 
   const onFileReject = useCallback((file: File, message: string) => {
     toast(message, {
       description: `"${file.name.length > 20 ? `${file.name.slice(0, 20)}...` : file.name}" has been rejected`,
     })
   }, [])
+
+  const handleUpload = useCallback(
+    (files: File[], callbacks: UploadCallbacks) =>
+      uploadFiles(files, callbacks).then(() => setRefreshKey((key) => key + 1)),
+    []
+  )
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
@@ -110,7 +118,7 @@ export function ManageKnowledgePage() {
         value={files}
         onValueChange={setFiles}
         onFileReject={onFileReject}
-        onUpload={uploadFiles}
+        onUpload={handleUpload}
       >
         <FileUploadDropzone>
           <div className="flex flex-col items-center gap-1 text-center">
@@ -147,6 +155,8 @@ export function ManageKnowledgePage() {
           ))}
         </FileUploadList>
       </FileUpload>
+
+      <FileMetadataTable refreshKey={refreshKey} />
     </div>
   )
 }

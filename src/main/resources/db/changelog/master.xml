@@ -5,6 +5,6 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
             https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <include file="/db/changelog/migrations/001-init_vector.xml"/>
+    <includeAll path="classpath:/db/changelog/migrations"/>
 
 </databaseChangeLog>

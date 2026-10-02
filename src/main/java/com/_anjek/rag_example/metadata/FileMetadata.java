@@ -1,0 +1,16 @@
+package com._anjek.rag_example.metadata;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Table;
+
+import java.time.Instant;
+
+@Table("file_metadata")
+public record FileMetadata(
+        @Id Long id,
+        String originalFilename,
+        String fileType,
+        Long fileSize,
+        Instant createdAt,
+        String absolutePath) {
+}

@@ -1,0 +1,63 @@
+package com._anjek.rag_example.metadata;
+
+import com._anjek.rag_example.storage.StoredFile;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.Optional;
+
+@Service
+public class FileMetadataService {
+
+	private static final Logger log = LoggerFactory.getLogger(FileMetadataService.class);
+
+	private final FileMetadataRepository repository;
+
+	public FileMetadataService(FileMetadataRepository repository) {
+		this.repository = repository;
+	}
+
+	public FileMetadata create(StoredFile storedFile) {
+		FileMetadata metadata = new FileMetadata(
+				null,
+				storedFile.originalFilename(),
+				storedFile.contentType(),
+				storedFile.size(),
+				Instant.now(),
+				storedFile.path().toString());
+		return repository.save(metadata);
+	}
+
+	public Page<FileMetadata> list(Pageable pageable) {
+		return repository.findAll(pageable);
+	}
+
+	public boolean deleteById(Long id) {
+		Optional<FileMetadata> metadata = repository.findById(id);
+		if (metadata.isEmpty()) {
+			return false;
+		}
+
+		deleteFromDisk(metadata.get());
+		repository.deleteById(id);
+		return true;
+	}
+
+	private void deleteFromDisk(FileMetadata metadata) {
+		try {
+			boolean deleted = Files.deleteIfExists(Path.of(metadata.absolutePath()));
+			if (!deleted) {
+				log.warn("File not found on disk, removing metadata anyway: {}", metadata.absolutePath());
+			}
+		} catch (IOException e) {
+			log.warn("Failed to delete file from disk, removing metadata anyway: {}", metadata.absolutePath(), e);
+		}
+	}
+}

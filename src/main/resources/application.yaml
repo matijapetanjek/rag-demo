@@ -17,6 +17,8 @@ spring:
         embedding:
           project-id: ${google.project.id:gen-lang-client-0486077968}
           api-key: ${google.api.key:REMOVED}
+          text:
+            dimensions: 1536
   liquibase:
     change-log: classpath:db/changelog/master.xml
   servlet:
