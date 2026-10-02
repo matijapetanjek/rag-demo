@@ -9,6 +9,7 @@
         <sql>
             CREATE TABLE file_metadata (
                 id                 BIGSERIAL     PRIMARY KEY,
+                filename           VARCHAR(500)  NOT NULL,
                 original_filename  VARCHAR(500)  NOT NULL,
                 file_type          VARCHAR(75),
                 file_size          BIGINT,

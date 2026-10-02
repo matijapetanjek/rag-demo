@@ -1,9 +1,12 @@
 package com._anjek.rag_example.web;
 
+import com._anjek.rag_example.metadata.FileMetadata;
 import com._anjek.rag_example.metadata.FileMetadataService;
-import com._anjek.rag_example.service.DocumentIndexerService;
-import com._anjek.rag_example.service.FileStorageService;
+import com._anjek.rag_example.vectore.store.VectoreStoreService;
+import com._anjek.rag_example.storage.FileStorageService;
 import com._anjek.rag_example.storage.StoredFile;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -26,25 +29,28 @@ import java.util.Set;
 @RequestMapping("/api/documents")
 public class FileController {
 
+	private static final Logger log = LoggerFactory.getLogger(FileController.class);
+
 	private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
 			"pdf", "txt", "md", "doc", "docx", "png", "jpg", "jpeg", "gif", "webp");
 
-	private final DocumentIndexerService documentIndexerService;
+	private final VectoreStoreService vectoreStoreService;
 	private final FileStorageService fileStorageService;
 	private final FileMetadataService fileMetadataService;
 
 	public FileController(
-			DocumentIndexerService documentIndexerService,
+			VectoreStoreService vectoreStoreService,
 			FileStorageService fileStorageService,
 			FileMetadataService fileMetadataService) {
-		this.documentIndexerService = documentIndexerService;
+		this.vectoreStoreService = vectoreStoreService;
 		this.fileStorageService = fileStorageService;
 		this.fileMetadataService = fileMetadataService;
 	}
 
 	@PostMapping(consumes = "multipart/form-data")
-	public ResponseEntity<DocumentUploadResponse> upload(@RequestParam("files") List<MultipartFile> files)
-			throws IOException {
+	public ResponseEntity<DocumentUploadResponse> upload(@RequestParam("files") List<MultipartFile> files) {
+
+		log.info("Received {} files to process", files.size());
 
 		List<DocumentUploadResponse.UploadedDocument> uploaded = new ArrayList<>();
 		List<DocumentUploadResponse.RejectedDocument> rejected = new ArrayList<>();
@@ -71,15 +77,21 @@ public class FileController {
 					stored.originalFilename(), stored.storedFilename(), stored.contentType(), stored.size()));
 		}
 
-		documentIndexerService.loadDocuments(storedFiles);
+		vectoreStoreService.loadDocuments(storedFiles);
 
 		return ResponseEntity.ok(new DocumentUploadResponse(uploaded, rejected));
 	}
 
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> delete(@PathVariable Long id) {
-		boolean deleted = fileMetadataService.deleteById(id);
-		return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+		log.info("Deleting file with ID: {}", id);
+		FileMetadata fileMetadata = fileMetadataService.deleteById(id);
+
+		if(fileMetadata == null) {
+			ResponseEntity.notFound().build();
+		}
+		vectoreStoreService.deleteDocument(fileMetadata.filename());
+		return ResponseEntity.noContent().build();
 	}
 
 	@GetMapping

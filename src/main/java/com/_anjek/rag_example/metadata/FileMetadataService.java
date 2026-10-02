@@ -27,6 +27,7 @@ public class FileMetadataService {
 	public FileMetadata create(StoredFile storedFile) {
 		FileMetadata metadata = new FileMetadata(
 				null,
+				storedFile.storedFilename(),
 				storedFile.originalFilename(),
 				storedFile.contentType(),
 				storedFile.size(),
@@ -39,15 +40,19 @@ public class FileMetadataService {
 		return repository.findAll(pageable);
 	}
 
-	public boolean deleteById(Long id) {
+	public FileMetadata deleteById(Long id) {
 		Optional<FileMetadata> metadata = repository.findById(id);
 		if (metadata.isEmpty()) {
-			return false;
+			log.info("File with ID {} not found", id);
+			return null;
 		}
 
-		deleteFromDisk(metadata.get());
+		FileMetadata fileMetadata = metadata.get();
+
+		deleteFromDisk(fileMetadata);
 		repository.deleteById(id);
-		return true;
+
+		return fileMetadata;
 	}
 
 	private void deleteFromDisk(FileMetadata metadata) {

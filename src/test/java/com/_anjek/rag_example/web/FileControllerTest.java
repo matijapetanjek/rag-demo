@@ -2,8 +2,8 @@ package com._anjek.rag_example.web;
 
 import com._anjek.rag_example.metadata.FileMetadata;
 import com._anjek.rag_example.metadata.FileMetadataService;
-import com._anjek.rag_example.service.DocumentIndexerService;
-import com._anjek.rag_example.service.FileStorageService;
+import com._anjek.rag_example.vectore.store.VectoreStoreService;
+import com._anjek.rag_example.storage.FileStorageService;
 import com._anjek.rag_example.storage.StoredFile;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,7 +38,7 @@ class FileControllerTest {
 	private FileStorageService fileStorageService;
 
 	@MockitoBean
-	private DocumentIndexerService documentIndexerService;
+	private VectoreStoreService vectoreStoreService;
 
 	@MockitoBean
 	private FileMetadataService fileMetadataService;

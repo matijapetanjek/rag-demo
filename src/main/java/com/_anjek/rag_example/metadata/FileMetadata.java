@@ -8,6 +8,7 @@ import java.time.Instant;
 @Table("file_metadata")
 public record FileMetadata(
         @Id Long id,
+        String filename,
         String originalFilename,
         String fileType,
         Long fileSize,
