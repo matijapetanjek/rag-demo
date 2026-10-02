@@ -1,6 +1,7 @@
-package com._anjek.rag_example.storage;
+package com._anjek.rag_example.service;
 
 import com._anjek.rag_example.ApplicationProperties;
+import com._anjek.rag_example.storage.StoredFile;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -29,17 +30,18 @@ public class FileStorageService {
 		}
 	}
 
-	public StoredFile store(MultipartFile file) {
+	public StoredFile store(MultipartFile file) throws IOException {
 		String originalFilename = sanitize(file.getOriginalFilename());
 		String storedFilename = UUID.randomUUID() + "__" + originalFilename;
 
 		try {
-			file.transferTo(uploadDir.resolve(storedFilename));
+			Path path = uploadDir.resolve(storedFilename);
+			file.transferTo(path);
+			return new StoredFile(
+					originalFilename, storedFilename, path.toAbsolutePath(), file.getContentType(), file.getSize());
 		} catch (IOException e) {
 			throw new UncheckedIOException("Failed to store file: " + originalFilename, e);
 		}
-
-		return new StoredFile(originalFilename, storedFilename, file.getContentType(), file.getSize());
 	}
 
 	private String sanitize(String filename) {

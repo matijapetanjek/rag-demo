@@ -1,6 +1,6 @@
 package com._anjek.rag_example.web;
 
-import com._anjek.rag_example.storage.FileStorageService;
+import com._anjek.rag_example.service.FileStorageService;
 import com._anjek.rag_example.storage.StoredFile;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

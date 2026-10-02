@@ -19,12 +19,23 @@ repositories {
 }
 
 dependencies {
+	//AI
+	implementation(platform("org.springframework.ai:spring-ai-bom:2.0.1"))
+	implementation("org.springframework.ai:spring-ai-tika-document-reader")
+	implementation("org.springframework.ai:spring-ai-pdf-document-reader")
+
+	implementation("org.springframework.ai:spring-ai-starter-model-google-genai")
+	implementation("org.springframework.ai:spring-ai-google-genai-embedding")
+
+	implementation("org.springframework.ai:spring-ai-pgvector-store")
+	implementation("org.springframework.ai:spring-ai-autoconfigure-vector-store-pgvector")
+	// webapp
 	implementation("org.springframework.boot:spring-boot-starter-data-jdbc")
 	implementation("org.springframework.boot:spring-boot-starter-graphql")
 	implementation("org.springframework.boot:spring-boot-starter-restclient")
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.2")
-	implementation("org.liquibase:liquibase-core")
+	implementation("org.springframework.boot:spring-boot-starter-liquibase")
 	runtimeOnly("org.postgresql:postgresql")
 	testImplementation("org.springframework.boot:spring-boot-starter-data-jdbc-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-graphql-test")

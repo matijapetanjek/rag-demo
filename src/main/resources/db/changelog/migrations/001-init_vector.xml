@@ -6,6 +6,10 @@
             https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
     <changeSet id="001-enable-vector" author="matija petanjek">
-        <sql>CREATE EXTENSION IF NOT EXISTS vector;</sql>
+        <sql>
+            CREATE EXTENSION IF NOT EXISTS vector;
+            CREATE EXTENSION IF NOT EXISTS hstore;
+            CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+        </sql>
     </changeSet>
 </databaseChangeLog>

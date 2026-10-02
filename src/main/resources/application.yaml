@@ -6,6 +6,17 @@ spring:
     username: postgres
     password: postgres
     driver-class-name: org.postgresql.Driver
+  ai:
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        dimensions: 1536
+    google:
+      genai:
+        api-key: ${google.api.key:REMOVED}
+        embedding:
+          project-id: ${google.project.id:gen-lang-client-0486077968}
+          api-key: ${google.api.key:REMOVED}
   liquibase:
     change-log: classpath:db/changelog/master.xml
   servlet:
