@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="003-create-conversation-tables" author="matija petanjek">
+        <sql>
+            CREATE TABLE conversation (
+                id                UUID          PRIMARY KEY,
+                title             VARCHAR(200),
+                created_at        TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+                last_activity_at  TIMESTAMPTZ   NOT NULL DEFAULT NOW()
+            );
+
+            CREATE TABLE conversation_message (
+                id               BIGSERIAL     PRIMARY KEY,
+                conversation_id  UUID          NOT NULL REFERENCES conversation (id) ON DELETE CASCADE,
+                role             VARCHAR(20)   NOT NULL CHECK (role IN ('USER', 'ASSISTANT')),
+                content          TEXT          NOT NULL,
+                created_at       TIMESTAMPTZ   NOT NULL DEFAULT NOW()
+            );
+
+            CREATE INDEX conversation_message_conversation_id_idx ON conversation_message (conversation_id, id);
+        </sql>
+    </changeSet>
+</databaseChangeLog>
