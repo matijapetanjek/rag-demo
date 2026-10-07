@@ -1,4 +1,4 @@
-package com._anjek.rag_example.web;
+package com._anjek.rag_example.web.dto;
 
 import com._anjek.rag_example.metadata.FileMetadata;
 import org.springframework.data.domain.Page;
