@@ -28,6 +28,7 @@ dependencies {
 	implementation("org.springframework.ai:spring-ai-google-genai-embedding")
 
 	implementation("org.springframework.ai:spring-ai-pgvector-store")
+	implementation("org.springframework.ai:spring-ai-rag")
 	implementation("org.springframework.ai:spring-ai-autoconfigure-vector-store-pgvector")
 	// webapp
 	implementation("org.springframework.boot:spring-boot-starter-data-jdbc")

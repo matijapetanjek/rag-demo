@@ -1,3 +1,7 @@
+logging:
+  level:
+    org.springframework.ai.chat.client.advisor: DEBUG
+
 spring:
   application:
     name: rag-example
@@ -14,6 +18,9 @@ spring:
     google:
       genai:
         api-key: ${google.api.key:REMOVED}
+        chat:
+          model: gemini-3.1-flash-lite
+          thinking-level: MEDIUM
         embedding:
           project-id: ${google.project.id:gen-lang-client-0486077968}
           api-key: ${google.api.key:REMOVED}
