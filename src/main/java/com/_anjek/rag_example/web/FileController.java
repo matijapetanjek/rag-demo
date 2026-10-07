@@ -5,6 +5,8 @@ import com._anjek.rag_example.metadata.FileMetadataService;
 import com._anjek.rag_example.vectore.store.VectoreStoreService;
 import com._anjek.rag_example.storage.FileStorageService;
 import com._anjek.rag_example.storage.StoredFile;
+import com._anjek.rag_example.web.dto.DocumentUploadResponse;
+import com._anjek.rag_example.web.dto.FileMetadataPageResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
@@ -18,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
