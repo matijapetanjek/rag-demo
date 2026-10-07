@@ -21,7 +21,7 @@ public class ChatController {
         this.ragChatService = ragChatService;
     }
 
-    @PostMapping("/ai-chat/{conversationId}")
+    @PostMapping("/api/ai-chat/{conversationId}")
     public ChatReplyResponse chat(@PathVariable UUID conversationId, @RequestBody UserPrompt userPrompt) {
         return new ChatReplyResponse(ragChatService.chat(conversationId, userPrompt.query()));
     }
