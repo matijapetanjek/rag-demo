@@ -43,6 +43,10 @@ public class ChatMemoryLoader {
         }
     }
 
+    public void clear(UUID conversationId) {
+        chatMemory.clear(conversationId.toString());
+    }
+
     private static Message toMessage(ConversationMessage message) {
         return switch (message.role()) {
             case USER -> new UserMessage(message.content());

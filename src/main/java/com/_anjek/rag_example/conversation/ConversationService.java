@@ -51,6 +51,15 @@ public class ConversationService {
 	}
 
 	/**
+	 * Messages are removed by the {@code ON DELETE CASCADE} foreign key.
+	 */
+	@Transactional
+	public void delete(UUID conversationId) {
+		get(conversationId);
+		conversationRepository.deleteById(conversationId);
+	}
+
+	/**
 	 * The first exchange also titles the conversation, which is created untitled.
 	 */
 	@Transactional
