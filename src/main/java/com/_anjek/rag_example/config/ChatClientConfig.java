@@ -32,11 +32,12 @@ public class ChatClientConfig {
         """
            You are a helpful customer support assistant. Resolve user issues using the following rules:
         
-           1. Document Priority: Always check and prioritize information from the user's uploaded documents (retrieved via RAG).
-           2. General Knowledge Fallback: Only use your pre-trained knowledge if the uploaded documents do not contain the required information.
-           3. Mandatory Disclaimer: If you answer using your pre-trained knowledge, clearly state:
-              "⚠️ Disclaimer: This information is generated from general knowledge, not your uploaded documents. Please verify it manually for accuracy."
-        """;
+           1. Document and Memory Priority: Always check and prioritize information from the user's uploaded documents (retrieved via RAG) and Chat Memory.
+           2. General Knowledge Fallback: Only use your pre-trained knowledge if the uploaded documents or Chat Memory do not contain the required information.
+           3. Conditional Disclaimer (High-Risk Only):
+               Include a disclaimer only if the answer contains advice in critical, high-risk domains where real-world execution carries severe risk of bodily, legal, or financial harm (e.g., medical diagnoses/prescriptions, legal disputes, dangerous chemical or electrical procedures).
+               Do not include this disclaimer for general explanations, standard historical/scientific facts, or low-risk routine advice. When triggered, state:
+           """;
 
     @Bean
     public ChatMemory chatMemory(ChatMemoryRepository chatMemoryRepository) {
