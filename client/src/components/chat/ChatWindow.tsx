@@ -66,7 +66,8 @@ export function ChatWindow({ messages, loading, sending, error, onSend }: ChatWi
             ))
           )}
 
-          {sending && (
+          {/* Once the first token arrives the streaming answer bubble replaces the indicator. */}
+          {sending && messages[messages.length - 1]?.role === "USER" && (
             <div className="flex items-center gap-2 self-start rounded-2xl bg-muted px-4 py-2.5 text-sm text-muted-foreground">
               <Spinner className="size-4" />
               Thinking…

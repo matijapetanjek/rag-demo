@@ -58,11 +58,64 @@ export async function deleteConversation(id: string): Promise<void> {
   }
 }
 
-export async function sendChatMessage(conversationId: string, query: string): Promise<string> {
-  const reply = await request<{ answer: string }>(`/api/ai-chat/${conversationId}`, {
+interface ServerSentEvent {
+  event: string
+  data: string
+}
+
+function parseServerSentEvent(block: string): ServerSentEvent {
+  let event = "message"
+  const data: string[] = []
+  for (const line of block.split("\n")) {
+    const separator = line.indexOf(":")
+    const field = separator === -1 ? line : line.slice(0, separator)
+    const value = separator === -1 ? "" : line.slice(separator + 1).replace(/^ /, "")
+    if (field === "event") event = value
+    else if (field === "data") data.push(value)
+  }
+  return { event, data: data.join("\n") }
+}
+
+/**
+ * Streams the answer, calling onToken for each chunk as it arrives. Resolves once the server sends "done".
+ * Uses fetch rather than EventSource, which only supports GET.
+ */
+export async function streamChatMessage(
+  conversationId: string,
+  query: string,
+  onToken: (text: string) => void
+): Promise<void> {
+  const url = `/api/ai-chat/${conversationId}`
+  const response = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
     body: JSON.stringify({ query }),
   })
-  return reply.answer
+  if (!response.ok || !response.body) {
+    throw new Error(`Request to ${url} failed (${response.status})`)
+  }
+
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+  let buffer = ""
+  try {
+    for (;;) {
+      const { value, done } = await reader.read()
+      if (done) break
+      buffer += value.replace(/\r\n?/g, "\n")
+
+      // Events are separated by a blank line; a trailing partial event stays in the buffer.
+      let boundary
+      while ((boundary = buffer.indexOf("\n\n")) !== -1) {
+        const { event, data } = parseServerSentEvent(buffer.slice(0, boundary))
+        buffer = buffer.slice(boundary + 2)
+        if (event === "token") onToken(JSON.parse(data).text)
+        else if (event === "error") throw new Error(JSON.parse(data).message)
+        else if (event === "done") return
+      }
+    }
+  } finally {
+    reader.cancel().catch(() => {})
+  }
+  // Without "done" the connection dropped mid-answer, so the answer is incomplete and was not saved.
+  throw new Error("The answer was interrupted")
 }

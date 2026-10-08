@@ -4,6 +4,7 @@ import com._anjek.rag_example.conversation.ConversationService;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
 
 import java.util.UUID;
 
@@ -22,20 +23,26 @@ public class RAGChatService {
     }
 
     /**
-     * The conversation must already exist. Its chat memory is expected to be loaded via
-     * {@link ChatMemoryLoader} when the conversation is resumed.
+     * Streams the answer token by token. The conversation must already exist; its chat memory is expected
+     * to be loaded via {@link ChatMemoryLoader} when the conversation is resumed.
+     * <p>
+     * The existence check runs eagerly, so a missing conversation fails the request before streaming starts.
+     * The exchange is persisted only when the stream completes; a cancelled stream (client disconnect) is not saved.
      */
-    public String chat(UUID conversationId, String query) {
+    public Flux<String> stream(UUID conversationId, String query) {
         conversationService.get(conversationId);
 
-        String answer = chatClient
-            .prompt(query)
-            .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, conversationId.toString()))
-            .call()
-            .content();
+        // Deferred so that every subscription accumulates its own answer.
+        return Flux.defer(() -> {
+            StringBuilder answer = new StringBuilder();
 
-        conversationService.update(conversationId, query, answer);
-
-        return answer;
+            return chatClient
+                .prompt(query)
+                .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, conversationId.toString()))
+                .stream()
+                .content()
+                .doOnNext(answer::append)
+                .doOnComplete(() -> conversationService.update(conversationId, query, answer.toString()));
+        });
     }
 }

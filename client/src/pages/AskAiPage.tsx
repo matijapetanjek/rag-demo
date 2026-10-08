@@ -6,7 +6,7 @@ import {
   deleteConversation,
   listConversations,
   resumeConversation,
-  sendChatMessage,
+  streamChatMessage,
   type Conversation,
   type ConversationMessage,
 } from "@/lib/chat-api"
@@ -95,13 +95,26 @@ export function AskAiPage() {
         selectConversation(conversationId)
       }
 
-      const answer = await sendChatMessage(conversationId, query)
-      if (activeIdRef.current === conversationId) {
-        setMessages((current) => [
-          ...current,
-          { role: "ASSISTANT", content: answer, createdAt: new Date().toISOString() },
-        ])
-      }
+      const streamingIn = conversationId
+      let answerStarted = false
+      // Once the user leaves, stop rendering tokens for good: on return the history is reloaded from the server.
+      let detached = false
+      await streamChatMessage(streamingIn, query, (text) => {
+        if (detached || activeIdRef.current !== streamingIn) {
+          detached = true
+          return
+        }
+        // Captured outside the updater so the updater stays pure (StrictMode runs it twice).
+        const appendToAnswer = answerStarted
+        answerStarted = true
+        setMessages((current) => {
+          if (!appendToAnswer) {
+            return [...current, { role: "ASSISTANT", content: text, createdAt: new Date().toISOString() }]
+          }
+          const answer = current[current.length - 1]
+          return [...current.slice(0, -1), { ...answer, content: answer.content + text }]
+        })
+      })
     } catch (e) {
       if (activeIdRef.current === conversationId) setError(errorMessage(e, "Failed to send message"))
     } finally {
