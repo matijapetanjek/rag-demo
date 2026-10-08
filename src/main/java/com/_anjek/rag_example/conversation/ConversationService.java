@@ -63,7 +63,7 @@ public class ConversationService {
 	 * The first exchange also titles the conversation, which is created untitled.
 	 */
 	@Transactional
-	public void recordExchange(UUID conversationId, String userText, String assistantText) {
+	public void update(UUID conversationId, String userText, String assistantText) {
 		Instant now = Instant.now();
 		messageRepository.saveAll(List.of(
 				new ConversationMessage(null, conversationId, ConversationMessage.Role.USER, userText, now),
@@ -72,7 +72,7 @@ public class ConversationService {
 		conversationRepository.updateTitleIfAbsent(conversationId, toTitle(userText));
 	}
 
-	public List<ConversationMessage> messages(UUID conversationId) {
+	public List<ConversationMessage> getConversationMessages(UUID conversationId) {
 		get(conversationId);
 		return messageRepository.findByConversationIdOrderByIdAsc(conversationId);
 	}
@@ -80,7 +80,7 @@ public class ConversationService {
 	/**
 	 * The last {@code limit} messages, oldest first.
 	 */
-	public List<ConversationMessage> recentMessages(UUID conversationId, int limit) {
+	public List<ConversationMessage> getConversationMessages(UUID conversationId, int limit) {
 		List<ConversationMessage> messages = new ArrayList<>(
 				messageRepository.findByConversationIdOrderByIdDesc(conversationId, Limit.of(limit)));
 		Collections.reverse(messages);

@@ -34,7 +34,7 @@ public class ChatMemoryLoader {
         }
 
         List<Message> history = conversationService
-            .recentMessages(conversationId, ChatClientConfig.CHAT_MEMORY_MAX_MESSAGES).stream()
+            .getConversationMessages(conversationId, ChatClientConfig.CHAT_MEMORY_MAX_MESSAGES).stream()
             .map(ChatMemoryLoader::toMessage)
             .toList();
 

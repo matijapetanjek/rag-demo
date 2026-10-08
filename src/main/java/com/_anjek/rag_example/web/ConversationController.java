@@ -53,7 +53,7 @@ public class ConversationController {
 	public ConversationDetailResponse resume(@PathVariable UUID id) {
 		Conversation conversation = conversationService.get(id);
 		chatMemoryLoader.loadIfEmpty(id);
-		return ConversationDetailResponse.from(conversation, conversationService.messages(id));
+		return ConversationDetailResponse.from(conversation, conversationService.getConversationMessages(id));
 	}
 
 	@DeleteMapping("/{id}")
@@ -65,7 +65,7 @@ public class ConversationController {
 
 	@GetMapping("/{id}/messages")
 	public List<ConversationMessageResponse> messages(@PathVariable UUID id) {
-		return conversationService.messages(id).stream()
+		return conversationService.getConversationMessages(id).stream()
 				.map(ConversationMessageResponse::from)
 				.toList();
 	}

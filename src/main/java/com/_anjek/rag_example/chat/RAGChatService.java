@@ -34,7 +34,7 @@ public class RAGChatService {
             .call()
             .content();
 
-        conversationService.recordExchange(conversationId, query, answer);
+        conversationService.update(conversationId, query, answer);
 
         return answer;
     }
