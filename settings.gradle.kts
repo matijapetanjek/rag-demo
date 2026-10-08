@@ -1,1 +1,6 @@
 rootProject.name = "rag-example"
+
+include("server:app")
+include("server:services:conversation-service")
+include("server:services:file-service")
+include("server:services:chat-service")
