@@ -15,10 +15,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew test
 
 # Run a single test class
-./gradlew test --tests "com._anjek.rag_example.RagExampleApplicationTests"
+./gradlew test --tests "com.petanjek.rag_example.RagExampleApplicationTests"
 
 # Run a single test method
-./gradlew test --tests "com._anjek.rag_example.RagExampleApplicationTests.contextLoads"
+./gradlew test --tests "com.petanjek.rag_example.RagExampleApplicationTests.contextLoads"
 
 # Clean build
 ./gradlew clean build
