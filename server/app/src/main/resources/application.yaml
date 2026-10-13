@@ -1,0 +1,39 @@
+logging:
+  level:
+    org.springframework.ai.chat.client.advisor: DEBUG
+
+spring:
+  application:
+    name: rag-example
+  datasource:
+    url: jdbc:postgresql://localhost:5433/rag-example
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  ai:
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        dimensions: 1536
+    google:
+      genai:
+        api-key: ${google.api.key:REMOVED}
+        chat:
+          model: gemini-3.1-flash-lite
+          thinking-level: MEDIUM
+        embedding:
+          project-id: ${google.project.id:gen-lang-client-0486077968}
+          api-key: ${google.api.key:REMOVED}
+          text:
+            dimensions: 1536
+  liquibase:
+    change-log: classpath:db/changelog/master.xml
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 210MB
+
+app:
+  file:
+    upload:
+      dir: uploads
