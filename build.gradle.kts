@@ -1,50 +1,49 @@
+import io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension
+import org.springframework.boot.gradle.plugin.SpringBootPlugin
+
 plugins {
-	java
-	id("org.springframework.boot") version "4.0.3"
-	id("io.spring.dependency-management") version "1.1.7"
+	id("org.springframework.boot") version "4.0.3" apply false
+	id("io.spring.dependency-management") version "1.1.7" apply false
 }
 
-group = "com.5anjek"
-version = "0.0.1-SNAPSHOT"
-description = "Demo project for Spring Boot"
+allprojects {
+	group = "com.petanjek"
+	version = "0.0.1-SNAPSHOT"
 
-java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(25)
+	repositories {
+		mavenCentral()
 	}
 }
 
-repositories {
-	mavenCentral()
-}
+// Shared conventions for every module that applies the java plugin; aggregator projects (server, server:services) stay plain.
+subprojects {
+	plugins.withType<JavaPlugin> {
+		apply(plugin = "io.spring.dependency-management")
 
-dependencies {
-	//AI
-	implementation(platform("org.springframework.ai:spring-ai-bom:2.0.1"))
-	implementation("org.springframework.ai:spring-ai-tika-document-reader")
-	implementation("org.springframework.ai:spring-ai-pdf-document-reader")
+		extensions.configure<JavaPluginExtension> {
+			toolchain {
+				languageVersion = JavaLanguageVersion.of(25)
+			}
+		}
 
-	implementation("org.springframework.ai:spring-ai-starter-model-google-genai")
-	implementation("org.springframework.ai:spring-ai-google-genai-embedding")
+		extensions.configure<DependencyManagementExtension> {
+			imports {
+				mavenBom(SpringBootPlugin.BOM_COORDINATES)
+				mavenBom("org.springframework.ai:spring-ai-bom:2.0.1")
+			}
+		}
 
-	implementation("org.springframework.ai:spring-ai-pgvector-store")
-	implementation("org.springframework.ai:spring-ai-rag")
-	implementation("org.springframework.ai:spring-ai-autoconfigure-vector-store-pgvector")
-	// webapp
-	implementation("org.springframework.boot:spring-boot-starter-data-jdbc")
-	implementation("org.springframework.boot:spring-boot-starter-graphql")
-	implementation("org.springframework.boot:spring-boot-starter-restclient")
-	implementation("org.springframework.boot:spring-boot-starter-webmvc")
-	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.2")
-	implementation("org.springframework.boot:spring-boot-starter-liquibase")
-	runtimeOnly("org.postgresql:postgresql")
-	testImplementation("org.springframework.boot:spring-boot-starter-data-jdbc-test")
-	testImplementation("org.springframework.boot:spring-boot-starter-graphql-test")
-	testImplementation("org.springframework.boot:spring-boot-starter-restclient-test")
-	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
-	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
+		dependencies {
+			"testImplementation"("org.springframework.boot:spring-boot-starter-test")
+			"testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
+		}
 
-tasks.withType<Test> {
-	useJUnitPlatform()
+		tasks.withType<JavaCompile> {
+			options.compilerArgs.add("-parameters")
+		}
+
+		tasks.withType<Test> {
+			useJUnitPlatform()
+		}
+	}
 }

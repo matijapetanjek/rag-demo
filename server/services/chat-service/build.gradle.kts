@@ -1,20 +1,11 @@
 plugins {
-    id("java")
-}
-
-group = "com.petanjek"
-version = "0.0.1-SNAPSHOT"
-
-repositories {
-    mavenCentral()
+    `java-library`
 }
 
 dependencies {
-    testImplementation(platform("org.junit:junit-bom:6.0.0"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
+    implementation(project(":server:services:conversation-service"))
 
-tasks.test {
-    useJUnitPlatform()
+    implementation("org.springframework.ai:spring-ai-starter-model-google-genai")
+    implementation("org.springframework.ai:spring-ai-rag")
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
 }

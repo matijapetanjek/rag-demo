@@ -1,24 +1,24 @@
 plugins {
-    id("java")
+    java
+    id("org.springframework.boot")
 }
 
-group = "com.petanjek"
-version = "0.0.1-SNAPSHOT"
-
-repositories {
-    mavenCentral()
-}
+description = "RAG example application"
 
 dependencies {
-    implementation(project("services:chat-service"))
-    implementation(project("services:conversation-service"))
-    implementation(project("services:file-service"))
+    implementation(project(":server:services:chat-service"))
+    implementation(project(":server:services:conversation-service"))
+    implementation(project(":server:services:file-service"))
 
-    testImplementation(platform("org.junit:junit-bom:6.0.0"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
-
-tasks.test {
-    useJUnitPlatform()
+    // runtime wiring shared by the services: embeddings + pgvector-backed VectorStore, schema, API docs
+    implementation("org.springframework.ai:spring-ai-starter-model-google-genai")
+    implementation("org.springframework.ai:spring-ai-google-genai-embedding")
+    implementation("org.springframework.ai:spring-ai-pgvector-store")
+    implementation("org.springframework.ai:spring-ai-autoconfigure-vector-store-pgvector")
+    implementation("org.springframework.boot:spring-boot-starter-data-jdbc")
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.springframework.boot:spring-boot-starter-liquibase")
+    implementation("org.springframework.boot:spring-boot-starter-restclient")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.2")
+    runtimeOnly("org.postgresql:postgresql")
 }
