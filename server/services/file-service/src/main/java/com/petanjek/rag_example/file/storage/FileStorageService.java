@@ -1,6 +1,6 @@
 package com.petanjek.rag_example.file.storage;
 
-import com.petanjek.rag_example.FileProperties;
+import com.petanjek.rag_example.file.FileProperties;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;

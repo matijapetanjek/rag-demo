@@ -1,4 +1,4 @@
-package com.petanjek.rag_example;
+package com.petanjek.rag_example.file;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
