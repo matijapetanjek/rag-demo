@@ -1,0 +1,38 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4.3.7-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-lib:/var/lib/rabbitmq/
+      - rabbitmq-log:/var/log/rabbitmq
+  pgvector:
+    image: pgvector/pgvector:pg16
+    ports:
+      - "5433:5432"
+    volumes:
+      - "pgvector:/var/lib/postgresql/data"
+    environment:
+      - "POSTGRES_PASSWORD=${PASSWORD_FROM_LOCAL_DOT_ENV_FILE}"
+      - "POSTGRES_USER=postgres"
+      - "POSTGRES_DB=rag-example"
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    volumes:
+      - "db:/var/lib/postgresql/data"
+    environment:
+      - "POSTGRES_PASSWORD=${PASSWORD_FROM_LOCAL_DOT_ENV_FILE}"
+      - "POSTGRES_USER=postgres"
+      - "POSTGRES_DB=rag-example"
+volumes:
+  db:
+    driver: local
+  pgvector:
+    driver: local
+  rabbitmq-lib:
+    driver: local
+  rabbitmq-log:
+    driver: local
