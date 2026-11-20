@@ -1,6 +1,5 @@
 package com.petanjek.rag_example.file.vectore.store;
 
-import com.petanjek.rag_example.file.storage.StoredFile;
 import org.springframework.ai.document.DocumentReader;
 import org.springframework.ai.reader.pdf.PagePdfDocumentReader;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
@@ -10,7 +9,7 @@ import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.stereotype.Service;
 
-import java.util.Set;
+import java.nio.file.Path;
 
 /**
  * @author Matija Petanjek
@@ -26,15 +25,10 @@ public class VectoreStoreService {
         tokenTextSplitter = new TokenTextSplitter();
     }
 
-    public void loadDocuments(Set<StoredFile> storedFiles) {
-        for (StoredFile storedFile : storedFiles) {
+    public void loadDocument(Path path) {
+        DocumentReader documentReader = new PagePdfDocumentReader(new FileSystemResource(path));
 
-            FileSystemResource resource = new FileSystemResource(storedFile.path());
-
-            DocumentReader documentReader = new PagePdfDocumentReader(resource);
-
-            vectorStore.accept(tokenTextSplitter.apply(documentReader.get()));
-        }
+        vectorStore.accept(tokenTextSplitter.apply(documentReader.get()));
     }
 
     public void deleteDocument(String filename) {

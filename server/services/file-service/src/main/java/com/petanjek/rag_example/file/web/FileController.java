@@ -7,6 +7,9 @@ import com.petanjek.rag_example.file.storage.FileStorageService;
 import com.petanjek.rag_example.file.storage.StoredFile;
 import com.petanjek.rag_example.file.web.dto.DocumentUploadResponse;
 import com.petanjek.rag_example.file.web.dto.FileMetadataPageResponse;
+import com.petanjek.rag_example.rabbitmq.constants.RabbitMQConstants;
+import com.petanjek.rag_example.rabbitmq.consumer.RabbitMQConsumer;
+import com.petanjek.rag_example.rabbitmq.publisher.RabbitMQPublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
@@ -21,7 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -38,14 +40,17 @@ public class FileController {
 	private final VectoreStoreService vectoreStoreService;
 	private final FileStorageService fileStorageService;
 	private final FileMetadataService fileMetadataService;
+	private final RabbitMQPublisher rabbitMQPublisher;
 
 	public FileController(
 			VectoreStoreService vectoreStoreService,
 			FileStorageService fileStorageService,
-			FileMetadataService fileMetadataService) {
+			FileMetadataService fileMetadataService,
+			RabbitMQPublisher rabbitMQPublisher) {
 		this.vectoreStoreService = vectoreStoreService;
 		this.fileStorageService = fileStorageService;
 		this.fileMetadataService = fileMetadataService;
+		this.rabbitMQPublisher = rabbitMQPublisher;
 	}
 
 	@PostMapping(consumes = "multipart/form-data")
@@ -55,7 +60,6 @@ public class FileController {
 
 		List<DocumentUploadResponse.UploadedDocument> uploaded = new ArrayList<>();
 		List<DocumentUploadResponse.RejectedDocument> rejected = new ArrayList<>();
-		Set<StoredFile>  storedFiles = new HashSet<>();
 
 		for (MultipartFile file : files) {
 			String filename = file.getOriginalFilename();
@@ -71,14 +75,14 @@ public class FileController {
 			}
 
 			StoredFile stored = fileStorageService.store(file);
-			storedFiles.add(stored);
 			fileMetadataService.create(stored);
+			rabbitMQPublisher.publish(
+					RabbitMQConstants.EXCHANGE_FILE, RabbitMQConstants.ROUTING_KEY_FILE_INGEST,
+					stored.path().toString());
 
 			uploaded.add(new DocumentUploadResponse.UploadedDocument(
 					stored.originalFilename(), stored.storedFilename(), stored.contentType(), stored.size()));
 		}
-
-		vectoreStoreService.loadDocuments(storedFiles);
 
 		return ResponseEntity.ok(new DocumentUploadResponse(uploaded, rejected));
 	}
@@ -89,7 +93,7 @@ public class FileController {
 		FileMetadata fileMetadata = fileMetadataService.deleteById(id);
 
 		if(fileMetadata == null) {
-			ResponseEntity.notFound().build();
+			return ResponseEntity.notFound().build();
 		}
 		vectoreStoreService.deleteDocument(fileMetadata.filename());
 		return ResponseEntity.noContent().build();

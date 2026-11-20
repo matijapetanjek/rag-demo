@@ -15,8 +15,8 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -32,7 +32,7 @@ class FileMetadataServiceTest {
 	void createsMetadataFromStoredFile(@TempDir Path tempDir) {
 		Path path = tempDir.resolve("notes.txt");
 		StoredFile storedFile = new StoredFile("notes.txt", "uuid__notes.txt", path, "text/plain", 11);
-		FileMetadata saved = new FileMetadata(1L, "notes.txt", "text/plain", 11L, null, path.toString());
+		FileMetadata saved = new FileMetadata(1L, "uuid__notes.txt", "notes.txt", "text/plain", 11L, null, path.toString());
 		when(repository.save(any())).thenReturn(saved);
 
 		FileMetadata result = service.create(storedFile);
@@ -65,12 +65,12 @@ class FileMetadataServiceTest {
 	@Test
 	void deletesFileFromDiskAndMetadataRowWhenFileExists() throws IOException {
 		Path path = Files.createTempFile("file-metadata-service-test", ".txt");
-		FileMetadata metadata = new FileMetadata(1L, "notes.txt", "text/plain", 11L, null, path.toString());
+		FileMetadata metadata = new FileMetadata(1L, "uuid__notes.txt", "notes.txt", "text/plain", 11L, null, path.toString());
 		when(repository.findById(1L)).thenReturn(Optional.of(metadata));
 
-		boolean deleted = service.deleteById(1L);
+		FileMetadata deleted = service.deleteById(1L);
 
-		assertTrue(deleted);
+		assertSame(metadata, deleted);
 		assertFalse(Files.exists(path));
 		verify(repository).deleteById(1L);
 	}
@@ -78,22 +78,22 @@ class FileMetadataServiceTest {
 	@Test
 	void deletesMetadataRowEvenWhenFileMissingFromDisk() {
 		Path path = Path.of("/nonexistent/path/does-not-exist.txt");
-		FileMetadata metadata = new FileMetadata(1L, "notes.txt", "text/plain", 11L, null, path.toString());
+		FileMetadata metadata = new FileMetadata(1L, "uuid__notes.txt", "notes.txt", "text/plain", 11L, null, path.toString());
 		when(repository.findById(1L)).thenReturn(Optional.of(metadata));
 
-		boolean deleted = service.deleteById(1L);
+		FileMetadata deleted = service.deleteById(1L);
 
-		assertTrue(deleted);
+		assertSame(metadata, deleted);
 		verify(repository).deleteById(1L);
 	}
 
 	@Test
-	void returnsFalseWithoutDeletingWhenMetadataNotFound() {
+	void returnsNullWithoutDeletingWhenMetadataNotFound() {
 		when(repository.findById(1L)).thenReturn(Optional.empty());
 
-		boolean deleted = service.deleteById(1L);
+		FileMetadata deleted = service.deleteById(1L);
 
-		assertFalse(deleted);
+		assertNull(deleted);
 		verify(repository, never()).deleteById(any());
 	}
 }

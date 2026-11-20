@@ -5,6 +5,8 @@ import com.petanjek.rag_example.file.metadata.FileMetadataService;
 import com.petanjek.rag_example.file.vectore.store.VectoreStoreService;
 import com.petanjek.rag_example.file.storage.FileStorageService;
 import com.petanjek.rag_example.file.storage.StoredFile;
+import com.petanjek.rag_example.rabbitmq.constants.RabbitMQConstants;
+import com.petanjek.rag_example.rabbitmq.publisher.RabbitMQPublisher;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -43,6 +45,9 @@ class FileControllerTest {
 	@MockitoBean
 	private FileMetadataService fileMetadataService;
 
+	@MockitoBean
+	private RabbitMQPublisher rabbitMQPublisher;
+
 	@Test
 	void acceptsAllowedFileTypeAndStoresIt() throws Exception {
 		MockMultipartFile file = new MockMultipartFile(
@@ -61,6 +66,8 @@ class FileControllerTest {
 
 		verify(fileStorageService).store(any());
 		verify(fileMetadataService).create(stored);
+		verify(rabbitMQPublisher).publish(
+				RabbitMQConstants.EXCHANGE_FILE, RabbitMQConstants.ROUTING_KEY_FILE_INGEST, "/tmp/uuid__notes.txt");
 	}
 
 	@Test
@@ -77,21 +84,24 @@ class FileControllerTest {
 
 		verifyNoMoreInteractions(fileStorageService);
 		verifyNoMoreInteractions(fileMetadataService);
+		verifyNoMoreInteractions(rabbitMQPublisher);
 	}
 
 	@Test
 	void deletesExistingFileMetadata() throws Exception {
-		when(fileMetadataService.deleteById(1L)).thenReturn(true);
+		when(fileMetadataService.deleteById(1L)).thenReturn(new FileMetadata(
+				1L, "uuid__notes.txt", "notes.txt", "text/plain", 11L, null, "/tmp/uuid__notes.txt"));
 
 		mockMvc.perform(delete("/api/documents/1"))
 				.andExpect(status().isNoContent());
 
 		verify(fileMetadataService).deleteById(1L);
+		verify(vectoreStoreService).deleteDocument("uuid__notes.txt");
 	}
 
 	@Test
 	void returnsNotFoundWhenDeletingUnknownFileMetadata() throws Exception {
-		when(fileMetadataService.deleteById(1L)).thenReturn(false);
+		when(fileMetadataService.deleteById(1L)).thenReturn(null);
 
 		mockMvc.perform(delete("/api/documents/1"))
 				.andExpect(status().isNotFound());
@@ -102,7 +112,7 @@ class FileControllerTest {
 	@Test
 	void listsFileMetadataAsPage() throws Exception {
 		FileMetadata metadata = new FileMetadata(
-				1L, "notes.txt", "text/plain", 11L, Instant.parse("2026-01-01T00:00:00Z"), "/tmp/uuid__notes.txt");
+				1L, "uuid__notes.txt", "notes.txt", "text/plain", 11L, Instant.parse("2026-01-01T00:00:00Z"), "/tmp/uuid__notes.txt");
 		when(fileMetadataService.list(any())).thenReturn(
 				new PageImpl<>(List.of(metadata), PageRequest.of(0, 20), 1));
 
