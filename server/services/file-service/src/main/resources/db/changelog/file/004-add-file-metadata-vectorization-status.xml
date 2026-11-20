@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="004-add-file-metadata-vectorization-status" author="matija petanjek">
+        <sql>
+            ALTER TABLE file_metadata ADD COLUMN vectorization_status VARCHAR(20) NOT NULL DEFAULT 'SUCCESS';
+            ALTER TABLE file_metadata ALTER COLUMN vectorization_status SET DEFAULT 'IN_PROGRESS';
+        </sql>
+    </changeSet>
+</databaseChangeLog>
