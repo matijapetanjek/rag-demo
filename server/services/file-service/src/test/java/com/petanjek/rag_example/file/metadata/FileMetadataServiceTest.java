@@ -32,7 +32,7 @@ class FileMetadataServiceTest {
 	void createsMetadataFromStoredFile(@TempDir Path tempDir) {
 		Path path = tempDir.resolve("notes.txt");
 		StoredFile storedFile = new StoredFile("notes.txt", "uuid__notes.txt", path, "text/plain", 11);
-		FileMetadata saved = new FileMetadata(1L, "uuid__notes.txt", "notes.txt", "text/plain", 11L, null, path.toString());
+		FileMetadata saved = new FileMetadata(1L, "uuid__notes.txt", "notes.txt", "text/plain", 11L, null, path.toString(), VectorizationStatus.IN_PROGRESS);
 		when(repository.save(any())).thenReturn(saved);
 
 		FileMetadata result = service.create(storedFile);
@@ -48,7 +48,8 @@ class FileMetadataServiceTest {
 						&& metadata.fileType().equals(storedFile.contentType())
 						&& metadata.fileSize() == storedFile.size()
 						&& metadata.absolutePath().equals(storedFile.path().toString())
-						&& metadata.createdAt() != null);
+						&& metadata.createdAt() != null
+						&& metadata.vectorizationStatus() == VectorizationStatus.IN_PROGRESS);
 	}
 
 	@Test
@@ -65,7 +66,7 @@ class FileMetadataServiceTest {
 	@Test
 	void deletesFileFromDiskAndMetadataRowWhenFileExists() throws IOException {
 		Path path = Files.createTempFile("file-metadata-service-test", ".txt");
-		FileMetadata metadata = new FileMetadata(1L, "uuid__notes.txt", "notes.txt", "text/plain", 11L, null, path.toString());
+		FileMetadata metadata = new FileMetadata(1L, "uuid__notes.txt", "notes.txt", "text/plain", 11L, null, path.toString(), VectorizationStatus.IN_PROGRESS);
 		when(repository.findById(1L)).thenReturn(Optional.of(metadata));
 
 		FileMetadata deleted = service.deleteById(1L);
@@ -78,7 +79,7 @@ class FileMetadataServiceTest {
 	@Test
 	void deletesMetadataRowEvenWhenFileMissingFromDisk() {
 		Path path = Path.of("/nonexistent/path/does-not-exist.txt");
-		FileMetadata metadata = new FileMetadata(1L, "uuid__notes.txt", "notes.txt", "text/plain", 11L, null, path.toString());
+		FileMetadata metadata = new FileMetadata(1L, "uuid__notes.txt", "notes.txt", "text/plain", 11L, null, path.toString(), VectorizationStatus.IN_PROGRESS);
 		when(repository.findById(1L)).thenReturn(Optional.of(metadata));
 
 		FileMetadata deleted = service.deleteById(1L);

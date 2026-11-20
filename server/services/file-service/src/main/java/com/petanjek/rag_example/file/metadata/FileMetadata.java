@@ -13,5 +13,6 @@ public record FileMetadata(
         String fileType,
         Long fileSize,
         Instant createdAt,
-        String absolutePath) {
+        String absolutePath,
+        VectorizationStatus vectorizationStatus) {
 }

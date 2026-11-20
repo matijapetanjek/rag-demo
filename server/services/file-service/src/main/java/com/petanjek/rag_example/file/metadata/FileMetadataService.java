@@ -32,8 +32,19 @@ public class FileMetadataService {
 				storedFile.contentType(),
 				storedFile.size(),
 				Instant.now(),
-				storedFile.path().toString());
+				storedFile.path().toString(),
+				VectorizationStatus.IN_PROGRESS);
 		return repository.save(metadata);
+	}
+
+	public Optional<FileMetadata> findById(Long id) {
+		return repository.findById(id);
+	}
+
+	public void updateVectorizationStatus(String absolutePath, VectorizationStatus status) {
+		if (repository.updateVectorizationStatus(absolutePath, status.name()) == 0) {
+			log.warn("No file metadata for {} (deleted meanwhile?), status {} not saved", absolutePath, status);
+		}
 	}
 
 	public Page<FileMetadata> list(Pageable pageable) {

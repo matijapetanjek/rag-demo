@@ -34,7 +34,9 @@ public class RabbitMQConsumer {
         this.connection = connection;
     }
 
-    public void subscribe(String exchangeName, String routingKey, String queueName, Consumer<String> handler) {
+    public void subscribe(
+            String exchangeName, String routingKey, String queueName, Consumer<String> handler,
+            Consumer<String> onRetriesExhausted) {
         try {
             Channel channel = connection.createChannel();
 
@@ -66,7 +68,7 @@ public class RabbitMQConsumer {
 
                         requeueIfLTMaxRetries(
                             channel, delivery, deliveryTag, retryAttempt, headers, retryExchangeName, routingKey,
-                            basicProperties);
+                            basicProperties, message, onRetriesExhausted);
                     }
                 },
                 consumerTag -> log.warn("Consumer {} on queue {} was cancelled", consumerTag, queueName)
@@ -78,11 +80,13 @@ public class RabbitMQConsumer {
 
     private void requeueIfLTMaxRetries(
             Channel channel, Delivery delivery, long deliveryTag, int retryAttempt, Map<String, Object> headers,
-            String retryExchangeName, String routingKey, AMQP.BasicProperties basicProperties)
+            String retryExchangeName, String routingKey, AMQP.BasicProperties basicProperties, String message,
+            Consumer<String> onRetriesExhausted)
         throws IOException {
 
         if (retryAttempt >= MAX_RETRIES) {
             channel.basicNack(deliveryTag, false, false);
+            onRetriesExhausted.accept(message);
             return;
         }
 

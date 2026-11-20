@@ -2,13 +2,13 @@ package com.petanjek.rag_example.file.web;
 
 import com.petanjek.rag_example.file.metadata.FileMetadata;
 import com.petanjek.rag_example.file.metadata.FileMetadataService;
+import com.petanjek.rag_example.file.metadata.VectorizationStatus;
 import com.petanjek.rag_example.file.vectore.store.VectoreStoreService;
 import com.petanjek.rag_example.file.storage.FileStorageService;
 import com.petanjek.rag_example.file.storage.StoredFile;
 import com.petanjek.rag_example.file.web.dto.DocumentUploadResponse;
 import com.petanjek.rag_example.file.web.dto.FileMetadataPageResponse;
 import com.petanjek.rag_example.rabbitmq.constants.RabbitMQConstants;
-import com.petanjek.rag_example.rabbitmq.consumer.RabbitMQConsumer;
 import com.petanjek.rag_example.rabbitmq.publisher.RabbitMQPublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 
 @RestController
@@ -76,9 +77,7 @@ public class FileController {
 
 			StoredFile stored = fileStorageService.store(file);
 			fileMetadataService.create(stored);
-			rabbitMQPublisher.publish(
-					RabbitMQConstants.EXCHANGE_FILE, RabbitMQConstants.ROUTING_KEY_FILE_INGEST,
-					stored.path().toString());
+			publishIngest(stored.path().toString());
 
 			uploaded.add(new DocumentUploadResponse.UploadedDocument(
 					stored.originalFilename(), stored.storedFilename(), stored.contentType(), stored.size()));
@@ -99,9 +98,33 @@ public class FileController {
 		return ResponseEntity.noContent().build();
 	}
 
+	@PostMapping("/{id}/vectorize")
+	public ResponseEntity<Void> retryVectorization(@PathVariable Long id) {
+		Optional<FileMetadata> fileMetadata = fileMetadataService.findById(id);
+
+		if (fileMetadata.isEmpty()) {
+			return ResponseEntity.notFound().build();
+		}
+		String path = fileMetadata.get().absolutePath();
+		log.info("Retrying vectorization of file with ID: {}", id);
+		fileMetadataService.updateVectorizationStatus(path, VectorizationStatus.IN_PROGRESS);
+		publishIngest(path);
+		return ResponseEntity.accepted().build();
+	}
+
 	@GetMapping
 	public ResponseEntity<FileMetadataPageResponse> list(Pageable pageable) {
 		return ResponseEntity.ok(FileMetadataPageResponse.from(fileMetadataService.list(pageable)));
+	}
+
+	private void publishIngest(String path) {
+		try {
+			rabbitMQPublisher.publish(
+					RabbitMQConstants.EXCHANGE_FILE, RabbitMQConstants.ROUTING_KEY_FILE_INGEST, path);
+		} catch (RuntimeException runtimeException) {
+			log.error("Failed to queue {} for vectorization", path, runtimeException);
+			fileMetadataService.updateVectorizationStatus(path, VectorizationStatus.FAILED);
+		}
 	}
 
 	private boolean hasAllowedExtension(String filename) {

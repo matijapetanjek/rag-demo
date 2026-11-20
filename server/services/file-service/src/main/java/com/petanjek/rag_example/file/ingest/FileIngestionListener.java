@@ -1,5 +1,7 @@
 package com.petanjek.rag_example.file.ingest;
 
+import com.petanjek.rag_example.file.metadata.FileMetadataService;
+import com.petanjek.rag_example.file.metadata.VectorizationStatus;
 import com.petanjek.rag_example.file.vectore.store.VectoreStoreService;
 import com.petanjek.rag_example.rabbitmq.constants.RabbitMQConstants;
 import com.petanjek.rag_example.rabbitmq.consumer.RabbitMQConsumer;
@@ -21,10 +23,14 @@ public class FileIngestionListener {
 
 	private final RabbitMQConsumer rabbitMQConsumer;
 	private final VectoreStoreService vectoreStoreService;
+	private final FileMetadataService fileMetadataService;
 
-	public FileIngestionListener(RabbitMQConsumer rabbitMQConsumer, VectoreStoreService vectoreStoreService) {
+	public FileIngestionListener(
+			RabbitMQConsumer rabbitMQConsumer, VectoreStoreService vectoreStoreService,
+			FileMetadataService fileMetadataService) {
 		this.rabbitMQConsumer = rabbitMQConsumer;
 		this.vectoreStoreService = vectoreStoreService;
+		this.fileMetadataService = fileMetadataService;
 	}
 
 	@EventListener(ApplicationReadyEvent.class)
@@ -33,12 +39,21 @@ public class FileIngestionListener {
 			RabbitMQConstants.EXCHANGE_FILE,
 			RabbitMQConstants.ROUTING_KEY_FILE_INGEST,
 			RabbitMQConstants.QUEUE_FILE_INGEST,
-			this::process);
+			this::process,
+			this::markFailed);
 	}
 
-	void process(String path) {
-		log.info("Processing file {}", path);
-		vectoreStoreService.loadDocument(Path.of(path));
-		log.info("Processed file {}", path);
+	void process(String absolutePath) {
+		log.info("Processing file {}", absolutePath);
+		Path path = Path.of(absolutePath);
+		vectoreStoreService.deleteDocument(path.getFileName().toString());
+		vectoreStoreService.loadDocument(path);
+		fileMetadataService.updateVectorizationStatus(absolutePath, VectorizationStatus.SUCCESS);
+		log.info("Processed file {}", absolutePath);
+	}
+
+	void markFailed(String absolutePath) {
+		log.error("Vectorization failed permanently for {}", absolutePath);
+		fileMetadataService.updateVectorizationStatus(absolutePath, VectorizationStatus.FAILED);
 	}
 }
