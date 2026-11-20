@@ -30,10 +30,10 @@ public class FileIngestionListener {
 	@EventListener(ApplicationReadyEvent.class)
 	void subscribe() {
 		rabbitMQConsumer.subscribe(
-				RabbitMQConstants.EXCHANGE_FILE,
-				RabbitMQConstants.ROUTING_KEY_FILE_INGEST,
-				RabbitMQConstants.QUEUE_FILE_INGEST,
-				this::process);
+			RabbitMQConstants.EXCHANGE_FILE,
+			RabbitMQConstants.ROUTING_KEY_FILE_INGEST,
+			RabbitMQConstants.QUEUE_FILE_INGEST,
+			this::process);
 	}
 
 	void process(String path) {
