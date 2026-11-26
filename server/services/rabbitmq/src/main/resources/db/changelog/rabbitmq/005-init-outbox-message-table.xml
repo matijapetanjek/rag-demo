@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="005-init-outbox-message-table" author="matija petanjek">
+        <sql>
+            CREATE TABLE outbox_message (
+                id             BIGSERIAL    PRIMARY KEY,
+                exchange_name  VARCHAR(255) NOT NULL,
+                routing_key    VARCHAR(255) NOT NULL,
+                payload        TEXT         NOT NULL,
+                created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+            );
+        </sql>
+    </changeSet>
+</databaseChangeLog>

@@ -7,5 +7,6 @@
 
     <includeAll path="classpath:/db/changelog/file"/>
     <includeAll path="classpath:/db/changelog/conversation"/>
+    <includeAll path="classpath:/db/changelog/rabbitmq"/>
 
 </databaseChangeLog>
