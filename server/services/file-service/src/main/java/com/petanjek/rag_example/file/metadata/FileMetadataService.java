@@ -1,6 +1,8 @@
 package com.petanjek.rag_example.file.metadata;
 
 import com.petanjek.rag_example.file.storage.StoredFile;
+import com.petanjek.rag_example.rabbitmq.constants.RabbitMQConstants;
+import com.petanjek.rag_example.rabbitmq.outbox.PublishToOutbox;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -24,6 +26,10 @@ public class FileMetadataService {
 		this.repository = repository;
 	}
 
+	@PublishToOutbox(
+			exchange = RabbitMQConstants.EXCHANGE_FILE,
+			routingKey = RabbitMQConstants.ROUTING_KEY_FILE_INGEST,
+			payload = "#result.absolutePath()")
 	public FileMetadata create(StoredFile storedFile) {
 		FileMetadata metadata = new FileMetadata(
 				null,
@@ -39,6 +45,14 @@ public class FileMetadataService {
 
 	public Optional<FileMetadata> findById(Long id) {
 		return repository.findById(id);
+	}
+
+	@PublishToOutbox(
+			exchange = RabbitMQConstants.EXCHANGE_FILE,
+			routingKey = RabbitMQConstants.ROUTING_KEY_FILE_INGEST,
+			payload = "#absolutePath")
+	public void retryVectorization(String absolutePath) {
+		updateVectorizationStatus(absolutePath, VectorizationStatus.IN_PROGRESS);
 	}
 
 	public void updateVectorizationStatus(String absolutePath, VectorizationStatus status) {

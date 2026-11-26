@@ -6,8 +6,6 @@ import com.petanjek.rag_example.file.metadata.VectorizationStatus;
 import com.petanjek.rag_example.file.vectore.store.VectoreStoreService;
 import com.petanjek.rag_example.file.storage.FileStorageService;
 import com.petanjek.rag_example.file.storage.StoredFile;
-import com.petanjek.rag_example.rabbitmq.constants.RabbitMQConstants;
-import com.petanjek.rag_example.rabbitmq.publisher.RabbitMQPublisher;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -23,7 +21,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
@@ -49,9 +47,6 @@ class FileControllerTest {
 	@MockitoBean
 	private FileMetadataService fileMetadataService;
 
-	@MockitoBean
-	private RabbitMQPublisher rabbitMQPublisher;
-
 	@Test
 	void acceptsAllowedFileTypeAndStoresIt() throws Exception {
 		MockMultipartFile file = new MockMultipartFile(
@@ -70,8 +65,6 @@ class FileControllerTest {
 
 		verify(fileStorageService).store(any());
 		verify(fileMetadataService).create(stored);
-		verify(rabbitMQPublisher).publish(
-				RabbitMQConstants.EXCHANGE_FILE, RabbitMQConstants.ROUTING_KEY_FILE_INGEST, "/tmp/uuid__notes.txt");
 	}
 
 	@Test
@@ -88,7 +81,6 @@ class FileControllerTest {
 
 		verifyNoMoreInteractions(fileStorageService);
 		verifyNoMoreInteractions(fileMetadataService);
-		verifyNoMoreInteractions(rabbitMQPublisher);
 	}
 
 	@Test
@@ -132,22 +124,6 @@ class FileControllerTest {
 	}
 
 	@Test
-	void marksVectorizationFailedWhenQueueingFails() throws Exception {
-		MockMultipartFile file = new MockMultipartFile(
-				"files", "notes.txt", "text/plain", "hello world".getBytes());
-		StoredFile stored = new StoredFile(
-				"notes.txt", "uuid__notes.txt", Path.of("/tmp/uuid__notes.txt"), "text/plain", 11);
-		when(fileStorageService.store(any())).thenReturn(stored);
-		doThrow(new IllegalStateException("broker down")).when(rabbitMQPublisher).publish(any(), any(), any());
-
-		mockMvc.perform(multipart("/api/documents").file(file))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.uploaded.length()").value(1));
-
-		verify(fileMetadataService).updateVectorizationStatus("/tmp/uuid__notes.txt", VectorizationStatus.FAILED);
-	}
-
-	@Test
 	void retriesVectorizationOfExistingFile() throws Exception {
 		when(fileMetadataService.findById(1L)).thenReturn(Optional.of(new FileMetadata(
 				1L, "uuid__notes.txt", "notes.txt", "text/plain", 11L, null, "/tmp/uuid__notes.txt",
@@ -156,9 +132,7 @@ class FileControllerTest {
 		mockMvc.perform(post("/api/documents/1/vectorize"))
 				.andExpect(status().isAccepted());
 
-		verify(fileMetadataService).updateVectorizationStatus("/tmp/uuid__notes.txt", VectorizationStatus.IN_PROGRESS);
-		verify(rabbitMQPublisher).publish(
-				RabbitMQConstants.EXCHANGE_FILE, RabbitMQConstants.ROUTING_KEY_FILE_INGEST, "/tmp/uuid__notes.txt");
+		verify(fileMetadataService).retryVectorization("/tmp/uuid__notes.txt");
 	}
 
 	@Test
@@ -168,6 +142,6 @@ class FileControllerTest {
 		mockMvc.perform(post("/api/documents/1/vectorize"))
 				.andExpect(status().isNotFound());
 
-		verifyNoMoreInteractions(rabbitMQPublisher);
+		verify(fileMetadataService, never()).retryVectorization(any());
 	}
 }
