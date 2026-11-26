@@ -94,11 +94,19 @@ export function ManageKnowledgePage() {
     })
   }, [])
 
-  const handleUpload = useCallback(
-    (files: File[], callbacks: UploadCallbacks) =>
-      uploadFiles(files, callbacks).then(() => setRefreshKey((key) => key + 1)),
-    []
-  )
+  const handleUpload = useCallback((files: File[], callbacks: UploadCallbacks) => {
+    const uploadedFiles = new Set<File>()
+    return uploadFiles(files, {
+      ...callbacks,
+      onSuccess: (file) => {
+        uploadedFiles.add(file)
+        callbacks.onSuccess(file)
+      },
+    }).then(() => {
+      setFiles((files) => files.filter((file) => !uploadedFiles.has(file)))
+      setRefreshKey((key) => key + 1)
+    })
+  }, [])
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">

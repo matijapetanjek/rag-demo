@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
-import { Trash2 } from "lucide-react"
+import { RotateCw, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import {
   AlertDialog,
@@ -12,7 +12,9 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 import {
   Table,
   TableBody,
@@ -28,6 +30,23 @@ interface FileMetadataItem {
   fileType: string | null
   fileSize: number | null
   createdAt: string
+  vectorizationStatus: VectorizationStatus
+}
+
+type VectorizationStatus = "IN_PROGRESS" | "SUCCESS" | "FAILED"
+
+const POLL_INTERVAL_MS = 3000
+
+function StatusBadge({ status }: { status: VectorizationStatus }) {
+  if (status === "IN_PROGRESS") {
+    return (
+      <Badge>
+        <Spinner className="size-3" aria-hidden /> Processing
+      </Badge>
+    )
+  }
+  if (status === "FAILED") return <Badge variant="destructive">Failed</Badge>
+  return <Badge className="bg-green-600 text-white dark:bg-green-600/60">Completed</Badge>
 }
 
 interface FileMetadataPage {
@@ -58,6 +77,7 @@ export function FileMetadataTable({ refreshKey }: FileMetadataTableProps) {
   const [page, setPage] = useState<FileMetadataPage | null>(null)
   const [loading, setLoading] = useState(true)
   const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [retryingId, setRetryingId] = useState<number | null>(null)
 
   const fetchPage = useCallback(async () => {
     setLoading(true)
@@ -78,6 +98,38 @@ export function FileMetadataTable({ refreshKey }: FileMetadataTableProps) {
   useEffect(() => {
     fetchPage()
   }, [fetchPage, refreshKey])
+
+  const hasPending = page?.content.some((item) => item.vectorizationStatus === "IN_PROGRESS") ?? false
+
+  useEffect(() => {
+    if (!hasPending) return
+    const timer = setInterval(fetchPage, POLL_INTERVAL_MS)
+    return () => clearInterval(timer)
+  }, [hasPending, fetchPage])
+
+  const handleRetry = useCallback(async (id: number) => {
+    setRetryingId(id)
+    try {
+      const response = await fetch(`/api/documents/${id}/vectorize`, { method: "POST" })
+      if (!response.ok) {
+        throw new Error(`Failed to retry vectorization (${response.status})`)
+      }
+      setPage((current) =>
+        current
+          ? {
+              ...current,
+              content: current.content.map((item) =>
+                item.id === id ? { ...item, vectorizationStatus: "IN_PROGRESS" } : item
+              ),
+            }
+          : current
+      )
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to retry vectorization")
+    } finally {
+      setRetryingId(null)
+    }
+  }, [])
 
   const handleDelete = useCallback(async (id: number) => {
     setDeletingId(id)
@@ -116,7 +168,8 @@ export function FileMetadataTable({ refreshKey }: FileMetadataTableProps) {
           <TableHead>Name</TableHead>
           <TableHead>Size</TableHead>
           <TableHead>Uploaded</TableHead>
-          <TableHead className="w-10" />
+          <TableHead>Indexing</TableHead>
+          <TableHead className="w-20" />
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -132,6 +185,21 @@ export function FileMetadataTable({ refreshKey }: FileMetadataTableProps) {
               {formatDate(item.createdAt)}
             </TableCell>
             <TableCell>
+              <StatusBadge status={item.vectorizationStatus} />
+            </TableCell>
+            <TableCell className="text-right">
+              {item.vectorizationStatus === "FAILED" && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-7"
+                  disabled={retryingId === item.id}
+                  onClick={() => handleRetry(item.id)}
+                  aria-label={`Retry processing ${item.originalFilename}`}
+                >
+                  <RotateCw className="size-4" />
+                </Button>
+              )}
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button
