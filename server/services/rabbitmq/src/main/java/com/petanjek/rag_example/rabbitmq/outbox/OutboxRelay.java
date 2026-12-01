@@ -26,7 +26,7 @@ public class OutboxRelay {
         for (OutboxMessage outboxMessage : outboxMessageRepository.findTop100ByOrderByIdAsc()) {
             try {
                 rabbitMQPublisher.publish(
-                        outboxMessage.exchangeName(), outboxMessage.routingKey(), outboxMessage.payload());
+                    outboxMessage.exchangeName(), outboxMessage.routingKey(), outboxMessage.payload());
             } catch (RuntimeException runtimeException) {
                 log.warn("Outbox relay failed to publish message {}, will retry", outboxMessage.id(), runtimeException);
                 return;

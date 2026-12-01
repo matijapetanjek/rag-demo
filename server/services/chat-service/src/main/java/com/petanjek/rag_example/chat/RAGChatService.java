@@ -1,12 +1,19 @@
 package com.petanjek.rag_example.chat;
 
+import com.google.genai.Documents;
 import com.petanjek.rag_example.conversation.ConversationService;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 
+import java.util.ArrayList;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+
+import static org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor.DOCUMENT_CONTEXT;
 
 /**
  * @author Matija Petanjek
@@ -38,14 +45,21 @@ public class RAGChatService {
         // Deferred so that every subscription accumulates its own answer.
         return Flux.defer(() -> {
             StringBuilder answer = new StringBuilder();
+            List<Document> ragDocuments = new ArrayList<>();
 
             return chatClient
                 .prompt(query)
                 .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, conversationId.toString()))
                 .stream()
-                .content()
+                .chatResponse()
+                .doOnNext(chatResponse -> {
+                    if (ragDocuments.isEmpty()) {
+                        ragDocuments.addAll(chatResponse.getMetadata().getOrDefault(DOCUMENT_CONTEXT, List.of()));
+                    }
+                })
+                .mapNotNull(chatResponse -> chatResponse.getResult().getOutput().getText())
                 .doOnNext(answer::append)
-                .doOnComplete(() -> chatTurnRecorder.record(conversationId, query, answer.toString()));
+                .doOnComplete(() -> chatTurnRecorder.record(conversationId, query, answer.toString(), ragDocuments));
         });
     }
 }
