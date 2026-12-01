@@ -9,6 +9,8 @@ dependencies {
     implementation(project(":server:services:chat-service"))
     implementation(project(":server:services:conversation-service"))
     implementation(project(":server:services:file-service"))
+    implementation(project(":server:services:kafka:config"))
+    implementation(project(":server:services:kafka:consumer"))
 
     // runtime wiring shared by the services: embeddings + pgvector-backed VectorStore, schema, API docs
     implementation("org.springframework.ai:spring-ai-starter-model-google-genai")
