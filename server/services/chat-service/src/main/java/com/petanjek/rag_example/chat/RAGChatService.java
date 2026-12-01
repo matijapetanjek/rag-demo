@@ -16,10 +16,13 @@ public class RAGChatService {
 
     private final ChatClient chatClient;
     private final ConversationService conversationService;
+    private final ChatTurnRecorder chatTurnRecorder;
 
-    public RAGChatService(ChatClient chatClient, ConversationService conversationService) {
+    public RAGChatService(
+            ChatClient chatClient, ConversationService conversationService, ChatTurnRecorder chatTurnRecorder) {
         this.chatClient = chatClient;
         this.conversationService = conversationService;
+        this.chatTurnRecorder = chatTurnRecorder;
     }
 
     /**
@@ -42,7 +45,7 @@ public class RAGChatService {
                 .stream()
                 .content()
                 .doOnNext(answer::append)
-                .doOnComplete(() -> conversationService.update(conversationId, query, answer.toString()));
+                .doOnComplete(() -> chatTurnRecorder.record(conversationId, query, answer.toString()));
         });
     }
 }

@@ -1,8 +1,9 @@
 package com.petanjek.rag_example.rabbitmq.outbox;
 
-import org.aspectj.lang.ProceedingJoinPoint;
-import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.JoinPoint;
+import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.context.expression.MethodBasedEvaluationContext;
 import org.springframework.core.DefaultParameterNameDiscoverer;
@@ -26,19 +27,19 @@ public class OutboxPublishAspect {
         this.outboxMessageRepository = outboxMessageRepository;
     }
 
-    @Around("@annotation(publishToOutbox)")
-    public Object storeInOutboxAfterSuccess(ProceedingJoinPoint proceedingJoinPoint, PublishToOutbox publishToOutbox)
-            throws Throwable {
-
+    @Before("@annotation(publishToOutbox)")
+    public void requireTransaction(JoinPoint joinPoint, PublishToOutbox publishToOutbox) {
         if (!TransactionSynchronizationManager.isActualTransactionActive()) {
-            throw new IllegalStateException(proceedingJoinPoint.getSignature().toShortString()
+            throw new IllegalStateException(joinPoint.getSignature().toShortString()
                     + " is annotated with @PublishToOutbox and must run inside a transaction");
         }
-        Object result = proceedingJoinPoint.proceed();
+    }
 
-        MethodSignature methodSignature = (MethodSignature) proceedingJoinPoint.getSignature();
+    @AfterReturning(pointcut = "@annotation(publishToOutbox)", returning = "result")
+    public void storeInOutbox(JoinPoint joinPoint, PublishToOutbox publishToOutbox, Object result) {
+        MethodSignature methodSignature = (MethodSignature) joinPoint.getSignature();
         MethodBasedEvaluationContext methodBasedEvaluationContext = new MethodBasedEvaluationContext(
-                null, methodSignature.getMethod(), proceedingJoinPoint.getArgs(), parameterNameDiscoverer);
+                null, methodSignature.getMethod(), joinPoint.getArgs(), parameterNameDiscoverer);
         methodBasedEvaluationContext.setVariable("result", result);
         String payload = expressionParser.parseExpression(publishToOutbox.payload())
                 .getValue(methodBasedEvaluationContext, String.class);
@@ -49,6 +50,5 @@ public class OutboxPublishAspect {
 
         outboxMessageRepository.save(new OutboxMessage(
                 null, publishToOutbox.exchange(), publishToOutbox.routingKey(), payload, Instant.now()));
-        return result;
     }
 }
