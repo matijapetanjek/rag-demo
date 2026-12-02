@@ -8,9 +8,26 @@ export interface Conversation {
 }
 
 export interface ConversationMessage {
+  id?: number
   role: MessageRole
   content: string
   createdAt: string
+}
+
+export type Grounding = "PRETRAINED" | "WEAK" | "STRONG"
+
+export interface RAGHit {
+  id: string
+  fileName: string | null
+  pageNumber: number | null
+  score: number | null
+}
+
+export interface RAGTurn {
+  conversationMessageId: number | null
+  grounding: Grounding
+  similarityThreshold: number
+  ragHits: RAGHit[]
 }
 
 interface ConversationPage {
@@ -48,6 +65,14 @@ export function createConversation(): Promise<Conversation> {
  */
 export function resumeConversation(id: string): Promise<ConversationDetail> {
   return request<ConversationDetail>(`/api/conversations/${id}/resume`, { method: "POST" })
+}
+
+export function getConversationMessages(id: string): Promise<ConversationMessage[]> {
+  return request<ConversationMessage[]>(`/api/conversations/${id}/messages`)
+}
+
+export function getRAGTurns(conversationId: string): Promise<RAGTurn[]> {
+  return request<RAGTurn[]>(`/api/rag-analytics/conversations/${conversationId}/turns`)
 }
 
 export async function deleteConversation(id: string): Promise<void> {

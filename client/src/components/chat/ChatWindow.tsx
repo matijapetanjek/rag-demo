@@ -2,18 +2,20 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react"
 import { BrainIcon } from "lucide-react"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { MessageAnalytics } from "@/components/chat/MessageAnalytics"
 import { cn } from "@/lib/utils"
 import type { ConversationMessage } from "@/lib/chat-api"
 
 interface ChatWindowProps {
   messages: ConversationMessage[]
+  conversationId: string | null
   loading: boolean
   sending: boolean
   error: string | null
   onSend: (query: string) => void
 }
 
-export function ChatWindow({ messages, loading, sending, error, onSend }: ChatWindowProps) {
+export function ChatWindow({ messages, conversationId, loading, sending, error, onSend }: ChatWindowProps) {
   const [draft, setDraft] = useState("")
   const bottomRef = useRef<HTMLDivElement>(null)
 
@@ -54,14 +56,19 @@ export function ChatWindow({ messages, loading, sending, error, onSend }: ChatWi
             messages.map((message, index) => (
               <div
                 key={index}
-                className={cn(
-                  "max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm",
-                  message.role === "USER"
-                    ? "self-end bg-primary text-primary-foreground"
-                    : "self-start bg-muted text-foreground"
-                )}
+                className={cn("flex max-w-[85%] flex-col gap-1", message.role === "USER" ? "self-end" : "self-start")}
               >
-                {message.content}
+                <div
+                  className={cn(
+                    "whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm",
+                    message.role === "USER" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
+                  )}
+                >
+                  {message.content}
+                </div>
+                {message.role === "ASSISTANT" && message.id !== undefined && conversationId !== null && (
+                  <MessageAnalytics conversationId={conversationId} conversationMessageId={message.id} />
+                )}
               </div>
             ))
           )}

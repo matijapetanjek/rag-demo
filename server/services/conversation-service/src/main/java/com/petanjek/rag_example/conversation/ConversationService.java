@@ -63,13 +63,14 @@ public class ConversationService {
 	 * The first exchange also titles the conversation, which is created untitled.
 	 */
 	@Transactional
-	public void update(UUID conversationId, String userText, String assistantText) {
+	public ConversationMessage update(UUID conversationId, String userText, String assistantText) {
 		Instant now = Instant.now();
-		messageRepository.saveAll(List.of(
+		List<ConversationMessage> conversationMessages = messageRepository.saveAll(List.of(
 				new ConversationMessage(null, conversationId, ConversationMessage.Role.USER, userText, now),
 				new ConversationMessage(null, conversationId, ConversationMessage.Role.ASSISTANT, assistantText, now)));
 		conversationRepository.updateLastActivityAt(conversationId, now);
 		conversationRepository.updateTitleIfAbsent(conversationId, toTitle(userText));
+		return conversationMessages.getLast();
 	}
 
 	public List<ConversationMessage> getConversationMessages(UUID conversationId) {

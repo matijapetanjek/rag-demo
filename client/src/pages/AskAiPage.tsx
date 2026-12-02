@@ -5,6 +5,7 @@ import { ConversationList } from "@/components/chat/ConversationList"
 import {
   createConversation,
   deleteConversation,
+  getConversationMessages,
   listConversations,
   resumeConversation,
   streamChatMessage,
@@ -48,6 +49,11 @@ export function AskAiPage() {
   useEffect(() => {
     refreshConversations()
   }, [refreshConversations])
+
+  const reloadMessages = async (conversationId: string) => {
+    const conversationMessages = await getConversationMessages(conversationId)
+    if (activeIdRef.current === conversationId) setMessages(conversationMessages)
+  }
 
   const handleNew = () => {
     selectConversation(null)
@@ -118,6 +124,7 @@ export function AskAiPage() {
           return [...current.slice(0, -1), { ...answer, content: answer.content + text }]
         })
       })
+      if (!detached) await reloadMessages(streamingIn)
     } catch (e) {
       if (activeIdRef.current === conversationId) setError(errorMessage(e, "Failed to send message"))
     } finally {
@@ -140,6 +147,7 @@ export function AskAiPage() {
       <ChatWindow
         key={activeId ?? "new"}
         messages={messages}
+        conversationId={activeId}
         loading={messagesLoading}
         sending={sending}
         error={error}

@@ -4,9 +4,10 @@ import com.petanjek.rag_example.conversation.ConversationMessage;
 
 import java.time.Instant;
 
-public record ConversationMessageResponse(ConversationMessage.Role role, String content, Instant createdAt) {
+public record ConversationMessageResponse(
+		Long id, ConversationMessage.Role role, String content, Instant createdAt) {
 
 	public static ConversationMessageResponse from(ConversationMessage message) {
-		return new ConversationMessageResponse(message.role(), message.content(), message.createdAt());
+		return new ConversationMessageResponse(message.id(), message.role(), message.content(), message.createdAt());
 	}
 }
