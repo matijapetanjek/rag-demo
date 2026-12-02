@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="007-init-rag-analytics-tables" author="matija petanjek">
+        <sql>
+            CREATE TABLE rag_turn (
+                id              BIGSERIAL    PRIMARY KEY,
+                event_id        UUID         NOT NULL UNIQUE,
+                conversation_id UUID         NOT NULL,
+                occurred_at     TIMESTAMPTZ  NOT NULL,
+                question        TEXT         NOT NULL,
+                grounding       VARCHAR(20)  NOT NULL,
+                processed_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+            );
+
+            CREATE TABLE rag_hit (
+                id              BIGSERIAL        PRIMARY KEY,
+                rag_turn_id     BIGINT           NOT NULL REFERENCES rag_turn (id) ON DELETE CASCADE,
+                vector_store_id VARCHAR(255)     NOT NULL,
+                file_name       VARCHAR(500),
+                page_number     INT,
+                score           DOUBLE PRECISION
+            );
+
+            CREATE INDEX rag_hit_rag_turn_id_idx ON rag_hit (rag_turn_id);
+        </sql>
+    </changeSet>
+
+    <changeSet id="007-init-rag-analytics-views" author="matija petanjek">
+        <sql>
+            CREATE VIEW v_rag_document_hits AS
+            SELECT rag_hit.file_name,
+                   COUNT(*)                          AS hit_count,
+                   COUNT(DISTINCT rag_hit.rag_turn_id) AS turn_count,
+                   AVG(rag_hit.score)                AS avg_score,
+                   MAX(rag_hit.score)                AS max_score,
+                   MAX(rag_turn.occurred_at)         AS last_hit_at
+            FROM rag_hit
+            JOIN rag_turn ON rag_turn.id = rag_hit.rag_turn_id
+            GROUP BY rag_hit.file_name;
+
+            CREATE VIEW v_rag_grounding_daily AS
+            SELECT date_trunc('day', occurred_at) AS day,
+                   grounding,
+                   COUNT(*) AS turn_count,
+                   ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY date_trunc('day', occurred_at)), 1)
+                       AS share_percent
+            FROM rag_turn
+            GROUP BY date_trunc('day', occurred_at), grounding;
+
+            CREATE VIEW v_rag_knowledge_gaps AS
+            SELECT occurred_at, question, grounding
+            FROM rag_turn
+            WHERE grounding &lt;&gt; 'STRONG'
+            ORDER BY occurred_at DESC;
+        </sql>
+    </changeSet>
+</databaseChangeLog>
