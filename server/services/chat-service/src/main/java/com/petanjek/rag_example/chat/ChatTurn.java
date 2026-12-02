@@ -13,13 +13,16 @@ public record ChatTurn(
         Instant occurredAt,
         String question,
         String answer,
+        double similarityThreshold,
         List<RAGHit> ragHits) implements Event {
 
     private static final int SCHEMA_VERSION = 1;
 
-    public static ChatTurn of(UUID conversationId, String question, String answer, List<RAGHit> ragHits) {
+    public static ChatTurn of(
+            UUID conversationId, String question, String answer, double similarityThreshold, List<RAGHit> ragHits) {
         return new ChatTurn(
-                SCHEMA_VERSION, UUID.randomUUID(), conversationId, Instant.now(), question, answer, ragHits);
+                SCHEMA_VERSION, UUID.randomUUID(), conversationId, Instant.now(), question, answer, similarityThreshold,
+                ragHits);
     }
 
     @Override

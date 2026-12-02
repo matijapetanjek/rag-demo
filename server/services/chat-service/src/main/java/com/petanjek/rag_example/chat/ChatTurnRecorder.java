@@ -21,8 +21,10 @@ public class ChatTurnRecorder {
 
     @Transactional
     @PublishToOutbox(topic = KafkaTopicsConfig.CONVERSATION_MESSAGES_TOPIC)
-    public ChatTurn record(UUID conversationId, String question, String answer, List<Document> documents) {
+    public ChatTurn record(
+            UUID conversationId, String question, String answer, double similarityThreshold, List<Document> documents) {
         conversationService.update(conversationId, question, answer);
-        return ChatTurn.of(conversationId, question, answer, documents.stream().map(RAGHit::of).toList());
+        List<RAGHit> ragHits = documents.stream().map(RAGHit::of).toList();
+        return ChatTurn.of(conversationId, question, answer, similarityThreshold, ragHits);
     }
 }

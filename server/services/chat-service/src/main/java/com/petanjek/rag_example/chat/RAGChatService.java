@@ -61,7 +61,8 @@ public class RAGChatService {
                 })
                 .mapNotNull(chatResponse -> chatResponse.getResult().getOutput().getText())
                 .doOnNext(answer::append)
-                .doOnComplete(() -> chatTurnRecorder.record(conversationId, query, answer.toString(), ragDocuments));
+                .doOnComplete(() -> chatTurnRecorder.record(
+                    conversationId, query, answer.toString(), similarityThreshold, ragDocuments));
         });
     }
 }

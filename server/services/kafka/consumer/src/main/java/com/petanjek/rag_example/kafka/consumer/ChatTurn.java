@@ -12,6 +12,7 @@ public record ChatTurn(
         UUID conversationId,
         Instant occurredAt,
         String question,
+        double similarityThreshold,
         List<RAGHit> ragHits) {
 
     public ChatTurn {

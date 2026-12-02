@@ -8,9 +8,10 @@ public enum Grounding {
     WEAK,
     STRONG;
 
-    static final double STRONG_MIN_SCORE = 0.65;
+    static final double STRONG_MARGIN_RATIO = 0.3;
+    private static final double MAX_SIMILARITY = 1.0;
 
-    static Grounding of(List<RAGHit> ragHits) {
+    static Grounding of(List<RAGHit> ragHits, double similarityThreshold) {
         if (ragHits.isEmpty()) {
             return PRETRAINED;
         }
@@ -22,6 +23,10 @@ public enum Grounding {
                 .max()
                 .orElse(0);
 
-        return maxScore >= STRONG_MIN_SCORE ? STRONG : WEAK;
+        return maxScore >= strongMinScore(similarityThreshold) ? STRONG : WEAK;
+    }
+
+    static double strongMinScore(double similarityThreshold) {
+        return similarityThreshold + STRONG_MARGIN_RATIO * (MAX_SIMILARITY - similarityThreshold);
     }
 }

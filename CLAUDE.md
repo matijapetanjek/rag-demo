@@ -84,6 +84,7 @@ Migrations live in each service's `src/main/resources/db/changelog/<service>/` a
 | `005-init-outbox-message-table.xml` | rabbitmq | Creates `outbox_message` (transactional outbox) |
 | `006-init-kafka-outbox-message-table.xml` | kafka:producer | Creates `kafka_outbox_message` (Kafka transactional outbox) |
 | `007-init-rag-analytics-tables.xml` | kafka:consumer | Creates `rag_turn`, `rag_hit` and views `v_rag_document_hits`, `v_rag_grounding_daily`, `v_rag_knowledge_gaps` |
+| `008-add-rag-turn-similarity-threshold.xml` | kafka:consumer | Adds `rag_turn.similarity_threshold` (existing rows default to 0.6) |
 
 The `vector_store` table is created by Spring AI (`spring.ai.vectorstore.pgvector.initialize-schema: true`, 1536 dimensions), not by Liquibase.
 

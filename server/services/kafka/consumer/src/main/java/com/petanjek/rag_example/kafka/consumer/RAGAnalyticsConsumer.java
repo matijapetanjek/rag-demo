@@ -30,8 +30,8 @@ public class RAGAnalyticsConsumer {
         ChatTurn chatTurn = jsonMapper.readValue(payload, ChatTurn.class);
 
         Optional<Long> ragTurnId = jdbcClient.sql("""
-                        INSERT INTO rag_turn (event_id, conversation_id, occurred_at, question, grounding)
-                        VALUES (:eventId, :conversationId, :occurredAt, :question, :grounding)
+                        INSERT INTO rag_turn (event_id, conversation_id, occurred_at, question, similarity_threshold, grounding)
+                        VALUES (:eventId, :conversationId, :occurredAt, :question, :similarityThreshold, :grounding)
                         ON CONFLICT (event_id) DO NOTHING
                         RETURNING id
                         """)
@@ -39,7 +39,8 @@ public class RAGAnalyticsConsumer {
                 .param("conversationId", chatTurn.conversationId())
                 .param("occurredAt", Timestamp.from(chatTurn.occurredAt()))
                 .param("question", chatTurn.question())
-                .param("grounding", Grounding.of(chatTurn.ragHits()).name())
+                .param("similarityThreshold", chatTurn.similarityThreshold())
+                .param("grounding", Grounding.of(chatTurn.ragHits(), chatTurn.similarityThreshold()).name())
                 .query(Long.class)
                 .optional();
 
