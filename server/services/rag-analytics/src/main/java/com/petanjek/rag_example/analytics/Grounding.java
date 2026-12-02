@@ -1,6 +1,6 @@
-package com.petanjek.rag_example.kafka.consumer;
+package com.petanjek.rag_example.analytics;
 
-import java.util.List;
+import java.util.Collection;
 import java.util.Objects;
 
 public enum Grounding {
@@ -11,13 +11,13 @@ public enum Grounding {
     static final double STRONG_MARGIN_RATIO = 0.3;
     private static final double MAX_SIMILARITY = 1.0;
 
-    static Grounding of(List<RAGHit> ragHits, double similarityThreshold) {
-        if (ragHits.isEmpty()) {
+    public static Grounding of(Collection<RAGTurnHit> ragTurnHits, double similarityThreshold) {
+        if (ragTurnHits.isEmpty()) {
             return PRETRAINED;
         }
 
-        double maxScore = ragHits.stream()
-                .map(RAGHit::score)
+        double maxScore = ragTurnHits.stream()
+                .map(RAGTurnHit::score)
                 .filter(Objects::nonNull)
                 .mapToDouble(Double::doubleValue)
                 .max()

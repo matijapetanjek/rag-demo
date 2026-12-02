@@ -1,4 +1,4 @@
-package com.petanjek.rag_example.kafka.consumer;
+package com.petanjek.rag_example.analytics;
 
 import org.junit.jupiter.api.Test;
 
@@ -18,14 +18,15 @@ class GroundingTest {
 
     @Test
     void bestHitJustAboveSimilarityThresholdIsWeak() {
-        assertThat(Grounding.of(List.of(ragHit(0.71), ragHit(0.75)), SIMILARITY_THRESHOLD)).isEqualTo(Grounding.WEAK);
+        assertThat(Grounding.of(List.of(ragTurnHit(0.71), ragTurnHit(0.75)), SIMILARITY_THRESHOLD))
+                .isEqualTo(Grounding.WEAK);
     }
 
     @Test
     void bestHitAtStrongMinScoreIsStrong() {
         double strongMinScore = Grounding.strongMinScore(SIMILARITY_THRESHOLD);
 
-        assertThat(Grounding.of(List.of(ragHit(0.71), ragHit(strongMinScore)), SIMILARITY_THRESHOLD))
+        assertThat(Grounding.of(List.of(ragTurnHit(0.71), ragTurnHit(strongMinScore)), SIMILARITY_THRESHOLD))
                 .isEqualTo(Grounding.STRONG);
     }
 
@@ -38,10 +39,10 @@ class GroundingTest {
 
     @Test
     void hitsWithoutScoreAreWeak() {
-        assertThat(Grounding.of(List.of(ragHit(null)), SIMILARITY_THRESHOLD)).isEqualTo(Grounding.WEAK);
+        assertThat(Grounding.of(List.of(ragTurnHit(null)), SIMILARITY_THRESHOLD)).isEqualTo(Grounding.WEAK);
     }
 
-    private static RAGHit ragHit(Double score) {
-        return new RAGHit("vector-store-id", "manual.pdf", 1, score);
+    private static RAGTurnHit ragTurnHit(Double score) {
+        return new RAGTurnHit(null, "vector-store-id", "manual.pdf", 1, score);
     }
 }

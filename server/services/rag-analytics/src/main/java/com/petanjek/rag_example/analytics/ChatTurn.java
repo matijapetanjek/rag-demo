@@ -1,4 +1,4 @@
-package com.petanjek.rag_example.chat;
+package com.petanjek.rag_example.analytics;
 
 import com.petanjek.rag_example.kafka.producer.outbox.Event;
 
@@ -10,6 +10,7 @@ public record ChatTurn(
         int schemaVersion,
         UUID eventId,
         UUID conversationId,
+        Long conversationMessageId,
         Instant occurredAt,
         String question,
         String answer,
@@ -18,11 +19,20 @@ public record ChatTurn(
 
     private static final int SCHEMA_VERSION = 1;
 
+    public ChatTurn {
+        ragHits = ragHits == null ? List.of() : ragHits;
+    }
+
     public static ChatTurn of(
-            UUID conversationId, String question, String answer, double similarityThreshold, List<RAGHit> ragHits) {
+            UUID conversationId,
+            Long conversationMessageId,
+            String question,
+            String answer,
+            double similarityThreshold,
+            List<RAGHit> ragHits) {
         return new ChatTurn(
-                SCHEMA_VERSION, UUID.randomUUID(), conversationId, Instant.now(), question, answer, similarityThreshold,
-                ragHits);
+                SCHEMA_VERSION, UUID.randomUUID(), conversationId, conversationMessageId, Instant.now(), question, answer,
+                similarityThreshold, ragHits);
     }
 
     @Override

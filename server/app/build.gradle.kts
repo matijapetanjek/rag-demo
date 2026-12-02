@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":server:services:kafka:config"))
     implementation(project(":server:services:kafka:consumer"))
     implementation(project(":server:services:kafka:producer"))
+    implementation(project(":server:services:rag-analytics"))
 
     // runtime wiring shared by the services: embeddings + pgvector-backed VectorStore, schema, API docs
     implementation("org.springframework.ai:spring-ai-starter-model-google-genai")
