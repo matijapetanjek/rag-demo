@@ -17,13 +17,13 @@ spring:
         dimensions: 1536
     google:
       genai:
-        api-key: ${google.api.key:REMOVED}
+        api-key: ${google.api.key}
         chat:
           model: gemini-3.1-flash-lite
           thinking-level: MEDIUM
         embedding:
           project-id: ${google.project.id:gen-lang-client-0486077968}
-          api-key: ${google.api.key:REMOVED}
+          api-key: ${google.api.key}
           text:
             dimensions: 1536
   liquibase:
