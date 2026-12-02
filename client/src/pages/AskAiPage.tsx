@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
+import { ChatSettingsPanel, DEFAULT_SIMILARITY_THRESHOLD } from "@/components/chat/ChatSettingsPanel"
 import { ChatWindow } from "@/components/chat/ChatWindow"
 import { ConversationList } from "@/components/chat/ConversationList"
 import {
@@ -24,6 +25,8 @@ export function AskAiPage() {
   const [messagesLoading, setMessagesLoading] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [settingsOpen, setSettingsOpen] = useState(true)
+  const [similarityThreshold, setSimilarityThreshold] = useState(DEFAULT_SIMILARITY_THRESHOLD)
 
   // Async responses compare against this to drop results for a conversation the user has since left.
   const activeIdRef = useRef<string | null>(null)
@@ -99,7 +102,7 @@ export function AskAiPage() {
       let answerStarted = false
       // Once the user leaves, stop rendering tokens for good: on return the history is reloaded from the server.
       let detached = false
-      await streamChatMessage(streamingIn, query, (text) => {
+      await streamChatMessage(streamingIn, query, similarityThreshold, (text) => {
         if (detached || activeIdRef.current !== streamingIn) {
           detached = true
           return
@@ -141,6 +144,12 @@ export function AskAiPage() {
         sending={sending}
         error={error}
         onSend={handleSend}
+      />
+      <ChatSettingsPanel
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        similarityThreshold={similarityThreshold}
+        onSimilarityThresholdChange={setSimilarityThreshold}
       />
     </div>
   )

@@ -83,13 +83,14 @@ function parseServerSentEvent(block: string): ServerSentEvent {
 export async function streamChatMessage(
   conversationId: string,
   query: string,
+  similarityThreshold: number,
   onToken: (text: string) => void
 ): Promise<void> {
   const url = `/api/ai-chat/${conversationId}`
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-    body: JSON.stringify({ query }),
+    body: JSON.stringify({ query, similarityThreshold }),
   })
   if (!response.ok || !response.body) {
     throw new Error(`Request to ${url} failed (${response.status})`)

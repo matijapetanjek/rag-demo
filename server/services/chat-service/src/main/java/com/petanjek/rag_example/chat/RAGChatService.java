@@ -39,7 +39,7 @@ public class RAGChatService {
      * The existence check runs eagerly, so a missing conversation fails the request before streaming starts.
      * The exchange is persisted only when the stream completes; a cancelled stream (client disconnect) is not saved.
      */
-    public Flux<String> stream(UUID conversationId, String query) {
+    public Flux<String> stream(UUID conversationId, String query, double similarityThreshold) {
         conversationService.get(conversationId);
 
         // Deferred so that every subscription accumulates its own answer.
@@ -49,7 +49,9 @@ public class RAGChatService {
 
             return chatClient
                 .prompt(query)
-                .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, conversationId.toString()))
+                .advisors(advisorSpec -> advisorSpec
+                    .param(ChatMemory.CONVERSATION_ID, conversationId.toString())
+                    .param(RequestThresholdVectorStoreDocumentRetriever.SIMILARITY_THRESHOLD, similarityThreshold))
                 .stream()
                 .chatResponse()
                 .doOnNext(chatResponse -> {

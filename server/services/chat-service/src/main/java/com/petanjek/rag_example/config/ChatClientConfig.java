@@ -1,6 +1,7 @@
 package com.petanjek.rag_example.config;
 
 import com.google.genai.Client;
+import com.petanjek.rag_example.chat.RequestThresholdVectorStoreDocumentRetriever;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
@@ -14,7 +15,6 @@ import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
 import org.springframework.ai.rag.generation.augmentation.ContextualQueryAugmenter;
 import org.springframework.ai.rag.preretrieval.query.transformation.RewriteQueryTransformer;
-import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -65,9 +65,8 @@ public class ChatClientConfig {
                 .queryTransformers(RewriteQueryTransformer.builder()
                         .chatClientBuilder(rewriteQueryChatClientBuilder)
                         .build())
-                .documentRetriever(VectorStoreDocumentRetriever.builder()
+                .documentRetriever(RequestThresholdVectorStoreDocumentRetriever.builder()
                         .vectorStore(vectorStore)
-                        .similarityThreshold(0.5)
                         .topK(5)
                         .build())
                 .queryAugmenter(ContextualQueryAugmenter.builder()

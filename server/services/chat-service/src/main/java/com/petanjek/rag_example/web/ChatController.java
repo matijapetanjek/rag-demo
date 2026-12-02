@@ -37,7 +37,7 @@ public class ChatController {
      */
     @PostMapping(path = "/api/ai-chat/{conversationId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<Object>> chat(@PathVariable UUID conversationId, @RequestBody UserPrompt userPrompt) {
-        return ragChatService.stream(conversationId, userPrompt.query())
+        return ragChatService.stream(conversationId, userPrompt.query(), userPrompt.similarityThreshold())
             .map(text -> ServerSentEvent.<Object>builder(new ChatTokenEvent(text)).event("token").build())
             .concatWith(Flux.just(ServerSentEvent.builder().event("done").build()))
             .onErrorResume(e -> {
