@@ -47,7 +47,7 @@ services:
       - "pgvector:/var/lib/postgresql/data"
     environment:
       - "POSTGRES_PASSWORD=${PASSWORD_FROM_LOCAL_DOT_ENV_FILE}"
-      - "POSTGRES_USER=postgres"
+      - "POSTGRES_USER=${USERNAME_FROM_LOCAL_DOT_ENV_FILE:-postgres}"
       - "POSTGRES_DB=rag-example"
   postgres:
     image: postgres:16-alpine
@@ -57,7 +57,7 @@ services:
       - "db:/var/lib/postgresql/data"
     environment:
       - "POSTGRES_PASSWORD=${PASSWORD_FROM_LOCAL_DOT_ENV_FILE}"
-      - "POSTGRES_USER=postgres"
+      - "POSTGRES_USER=${USERNAME_FROM_LOCAL_DOT_ENV_FILE:-postgres}"
       - "POSTGRES_DB=rag-example"
 volumes:
   kafka:
