@@ -1,4 +1,4 @@
-rootProject.name = "rag-example"
+rootProject.name = "rag-demo"
 
 include("server:app")
 include("server:services:conversation-service")

@@ -6,10 +6,10 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @SpringBootApplication
 @ConfigurationPropertiesScan
-public class RagExampleApplication {
+public class RagDemoApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(RagExampleApplication.class, args);
+		SpringApplication.run(RagDemoApplication.class, args);
 	}
 
 }
